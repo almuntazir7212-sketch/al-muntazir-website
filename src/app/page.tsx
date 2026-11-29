@@ -13,30 +13,77 @@ import {
   Wrench,
   QrCode,
   CheckCircle2,
-  Phone,
   Clock,
   Briefcase,
   ChevronDown,
   ChevronUp,
+  Video,
 } from "lucide-react";
-import { INSTITUTE } from "@/data/institute";
-import { COURSES } from "@/data/courses";
-import { STATS } from "@/data/stats";
-import { INITIAL_SUCCESS_STORIES } from "@/data/stories";
-import { INITIAL_GALLERY_ITEMS, GalleryItem } from "@/data/gallery";
-import { FAQS } from "@/data/faq";
 import { useAdmissionModal } from "@/components/AdmissionContext";
+import { useInstitute } from "@/components/InstituteContext";
+import { getCourseTradePhoto } from "@/data/trade-photos";
 import ImageLightbox from "@/components/ImageLightbox";
 import { getWhatsAppUrl } from "@/lib/utils";
 
+interface SelectedImageState {
+  imageUrl: string;
+  title: string;
+  description: string;
+}
+
 export default function HomePage() {
   const { openModal } = useAdmissionModal();
-  const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null);
+  const {
+    instituteName,
+    licenceNo,
+    trademarkNo,
+    address,
+    landline,
+    whatsapp1,
+    heroHeadline,
+    heroSubtext,
+    courses,
+    gallery,
+    stories,
+    settings,
+  } = useInstitute();
+
+  const [selectedImage, setSelectedImage] = useState<SelectedImageState | null>(
+    null
+  );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const toggleFaq = (idx: number) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
   };
+
+  const cleanWhatsApp = whatsapp1 ? whatsapp1.replace(/[^0-9]/g, "") : undefined;
+
+  // Derive stats dynamically from live active courses
+  const statsList = [
+    {
+      value: courses.length > 0 ? String(courses.length) : "12",
+      label: "Technical Trades",
+      highlight: "Market-Aligned Programs",
+    },
+    {
+      value: "2–5",
+      label: "Months Duration",
+      highlight: "Intensive Workshop Hours",
+    },
+    {
+      value: "100%",
+      label: "Practical Training",
+      highlight: "Real Machinery & Tools",
+    },
+    {
+      value: "100%",
+      label: "QR-Verified",
+      highlight: "Online Certificate Check",
+    },
+  ];
+
+  const activeFaqs = settings?.faqs || [];
 
   return (
     <div className="w-full">
@@ -66,23 +113,32 @@ export default function HomePage() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/10 border border-gold-brand/40 text-gold-light text-xs font-black tracking-widest uppercase mb-5 shadow-sm animate-fadeIn">
               <Sparkles className="w-3.5 h-3.5 text-gold animate-spin-slow" />
               <span>ADMISSIONS OPEN • KOT ADDU</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-gold" />
-              <span className="text-[10px] text-slate-300 font-semibold hidden xs:inline">
-                Licence #{INSTITUTE.licenceNo}
-              </span>
+              {licenceNo && (
+                <>
+                  <span className="w-1.5 h-1.5 rounded-full bg-gold" />
+                  <span className="text-[10px] text-slate-300 font-semibold hidden xs:inline">
+                    Licence #{licenceNo}
+                  </span>
+                </>
+              )}
             </div>
 
             {/* Big White Bold Heading (Archivo 800-900) */}
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-heading tracking-tight text-white leading-[1.12] mb-5">
-              Learn a Skill. <br />
-              <span className="text-transparent bg-clip-text bg-gold-gradient">
-                Build Your Future.
-              </span>
+              {heroHeadline || (
+                <>
+                  Learn a Skill. <br />
+                  <span className="text-transparent bg-clip-text bg-gold-gradient">
+                    Build Your Future.
+                  </span>
+                </>
+              )}
             </h1>
 
             {/* Subtext */}
             <p className="text-sm sm:text-lg text-slate-200 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-              12 technical courses — every course ends with a certificate carrying a QR code.
+              {heroSubtext ||
+                "Certified technical courses — every course ends with a certificate carrying an online QR verification code."}
             </p>
 
             {/* Hero Buttons: Compact, side-by-side, mobile-optimized */}
@@ -98,7 +154,10 @@ export default function HomePage() {
 
               {/* Green "Chat on WhatsApp" Button */}
               <a
-                href={getWhatsAppUrl("Hello, I would like to inquire about admissions at Al-Muntazir Technical Training Center.")}
+                href={getWhatsAppUrl(
+                  "Hello, I would like to inquire about admissions at Al-Muntazir Technical Training Center.",
+                  cleanWhatsApp
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-2.5 px-3.5 sm:py-3.5 sm:px-6 rounded-xl bg-brandGreen hover:bg-brandGreen-hover text-white text-xs sm:text-sm font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 sm:gap-2 shadow-lg active:scale-95 transition whitespace-nowrap"
@@ -110,14 +169,18 @@ export default function HomePage() {
 
             {/* Micro Trust Indicators */}
             <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs text-slate-300">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-gold" />
-                Government Licensed: {INSTITUTE.licenceNo}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-gold" />
-                Trade Mark No: {INSTITUTE.tradeMarkNo}
-              </span>
+              {licenceNo && (
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-gold" />
+                  Government Licensed: {licenceNo}
+                </span>
+              )}
+              {trademarkNo && (
+                <span className="flex items-center gap-1.5">
+                  <Award className="w-4 h-4 text-gold" />
+                  Trade Mark No: {trademarkNo}
+                </span>
+              )}
               <span className="flex items-center gap-1.5">
                 <QrCode className="w-4 h-4 text-gold" />
                 Online QR Verification
@@ -134,7 +197,7 @@ export default function HomePage() {
       <section className="bg-white border-b border-slate-200 py-6 sm:py-8 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 divide-y-0 sm:divide-x sm:divide-slate-200">
-            {STATS.map((stat, idx) => (
+            {statsList.map((stat, idx) => (
               <div
                 key={idx}
                 className={`text-center px-2 py-2 ${
@@ -157,7 +220,7 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
-          SECTION 4: POPULAR COURSES WITH DURATIONS (CHIPS + LINK)
+          SECTION 4: POPULAR COURSES WITH HD 3D PHOTOS & ANIMATIONS
       ========================================================= */}
       <section className="bg-slate-50/70 py-12 sm:py-16 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -173,63 +236,112 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Course Chips Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-            {COURSES.map((course) => (
-              <div
-                key={course.id}
-                className="bg-white rounded-xl p-3.5 border border-slate-200/80 hover:border-gold-brand hover:shadow-md transition-all group flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11px] font-extrabold text-navy-800 uppercase tracking-wider">
-                      {course.duration}
-                    </span>
-                    {course.badge && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gold/15 text-navy-900 border border-gold/40">
-                        {course.badge}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-sm sm:text-base font-extrabold font-heading text-navy-900 group-hover:text-gold-brand transition-colors">
-                    {course.name}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 line-clamp-2 mt-1">
-                    {course.shortDescription}
-                  </p>
-                </div>
+          {/* Course Cards Grid */}
+          {courses.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                {courses.map((course) => {
+                  const photoSrc = getCourseTradePhoto(
+                    course.course_name,
+                    course.photo_url
+                  );
+                  return (
+                    <div
+                      key={course.id}
+                      className="course-card-3d bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all group flex flex-col justify-between"
+                    >
+                      <div>
+                        {/* HD 3D Photo with Subtle Ken Burns Zoom */}
+                        <div className="relative w-full h-44 overflow-hidden bg-navy-950">
+                          <Image
+                            src={photoSrc}
+                            alt={course.course_name}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                            className="object-cover ken-burns-zoom opacity-90 group-hover:opacity-100 transition-opacity"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/25 to-transparent" />
 
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                  <button
-                    onClick={() => openModal(course.name)}
-                    className="text-[11px] font-bold text-navy-700 hover:text-navy-950 flex items-center gap-1"
-                  >
-                    <span>Apply</span>
-                    <ArrowRight className="w-3 h-3 text-gold-brand" />
-                  </button>
-                  <a
-                    href={getWhatsAppUrl(`Hello, I want to apply for the *${course.name}* course.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] font-bold text-brandGreen hover:underline flex items-center gap-1"
-                  >
-                    <MessageCircle className="w-3 h-3" />
-                    <span>WhatsApp</span>
-                  </a>
-                </div>
+                          {/* Duration Badge */}
+                          <div className="absolute top-2.5 left-2.5 z-10">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-navy-950/90 text-gold border border-gold-brand/40 backdrop-blur-sm">
+                              {course.duration}
+                            </span>
+                          </div>
+
+                          {course.badge && (
+                            <div className="absolute top-2.5 right-2.5 z-10">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-gold-gradient text-navy-950 shadow">
+                                {course.badge}
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="absolute bottom-2.5 inset-x-3 z-10">
+                            <h3 className="text-base font-extrabold font-heading text-white tracking-tight drop-shadow">
+                              {course.course_name}
+                            </h3>
+                          </div>
+                        </div>
+
+                        {/* Card Content */}
+                        <div className="p-3.5">
+                          {course.short_description && (
+                            <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                              {course.short_description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 pt-0">
+                        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                          <button
+                            onClick={() => openModal(course.course_name)}
+                            className="text-[11px] font-bold text-navy-800 hover:text-gold-brand flex items-center gap-1"
+                          >
+                            <span>Apply</span>
+                            <ArrowRight className="w-3 h-3 text-gold-brand" />
+                          </button>
+                          <a
+                            href={getWhatsAppUrl(
+                              `Hello, I want to apply for the *${course.course_name}* course.`,
+                              cleanWhatsApp
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[11px] font-bold text-brandGreen hover:underline flex items-center gap-1"
+                          >
+                            <MessageCircle className="w-3 h-3" />
+                            <span>WhatsApp</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
 
-          <div className="text-center">
-            <Link
-              href="/courses"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition group"
-            >
-              <span>Explore All 12 Courses & Full Syllabi</span>
-              <ArrowRight className="w-4 h-4 text-gold group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
+              <div className="text-center">
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition group"
+                >
+                  <span>Explore All {courses.length} Courses &amp; Full Syllabi</span>
+                  <ArrowRight className="w-4 h-4 text-gold group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </>
+          ) : (
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center max-w-md mx-auto shadow-sm">
+              <p className="text-sm font-bold text-navy-900">
+                Courses are being loaded from the database...
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Please check back in a moment or contact our admissions desk.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -243,7 +355,7 @@ export default function HomePage() {
               Institution Credibility
             </span>
             <h2 className="text-2xl sm:text-4xl font-black font-heading text-navy-900 tracking-tight">
-              Why Al-Muntazir Technical Training &amp; Trade Center
+              Why {instituteName}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium">
               We provide recognized credentials and authentic technical expertise that employers rely upon.
@@ -261,7 +373,9 @@ export default function HomePage() {
                   A Licensed Institute
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Operated legally and transparently with Government <strong>Licence No. {INSTITUTE.licenceNo}</strong> and registered <strong>Trade Mark No. {INSTITUTE.tradeMarkNo}</strong>. Full institutional integrity and recognized legal standing.
+                  Operated legally and transparently with Government{" "}
+                  <strong>Licence No. {licenceNo || "H.213918-6"}</strong> and registered{" "}
+                  <strong>Trade Mark No. {trademarkNo || "909294"}</strong>. Full institutional integrity and recognized legal standing.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-navy-800">
@@ -285,7 +399,7 @@ export default function HomePage() {
               </div>
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-navy-800">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Industry Grade Tools & Materials</span>
+                <span>Industry Grade Tools &amp; Materials</span>
               </div>
             </div>
 
@@ -312,7 +426,7 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
-          SECTION 6: SUCCESS STORIES (GRADUATE SHOWCASE)
+          SECTION 6: SUCCESS STORIES (GRADUATE SHOWCASE + VIDEO EMBED)
       ========================================================= */}
       <section id="stories" className="bg-slate-50 py-14 sm:py-20 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -328,48 +442,107 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {INITIAL_SUCCESS_STORIES.map((story) => (
-              <div
-                key={story.id}
-                className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-full bg-navy-900 text-gold font-bold flex items-center justify-center text-sm border-2 border-gold-brand shrink-0">
-                      {story.studentName.slice(0, 2).toUpperCase()}
+          {stories.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {stories.map((story) => (
+                <div
+                  key={story.id}
+                  className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      {story.photo_url ? (
+                        <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-gold-brand shrink-0">
+                          <Image
+                            src={story.photo_url}
+                            alt={story.student_name}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-navy-900 text-gold font-bold flex items-center justify-center text-sm border-2 border-gold-brand shrink-0">
+                          {story.student_name ? story.student_name.slice(0, 2).toUpperCase() : "ST"}
+                        </div>
+                      )}
+                      <div>
+                        <h3 className="text-sm font-extrabold font-heading text-navy-950">
+                          {story.student_name}
+                        </h3>
+                        {story.course_name && (
+                          <p className="text-[11px] text-gold-brand font-bold">
+                            {story.course_name}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-sm font-extrabold font-heading text-navy-950">
-                        {story.studentName}
-                      </h3>
-                      <p className="text-[11px] text-gold-brand font-bold">
-                        {story.courseName}
+
+                    {story.job && (
+                      <div className="bg-slate-50 rounded-lg p-2.5 mb-3 border border-slate-100 flex items-start gap-2">
+                        <Briefcase className="w-4 h-4 text-navy-700 shrink-0 mt-0.5" />
+                        <span className="text-xs font-bold text-navy-900">
+                          {story.job}
+                        </span>
+                      </div>
+                    )}
+
+                    {story.story && (
+                      <p className="text-xs text-slate-600 leading-relaxed italic mb-3">
+                        &ldquo;{story.story}&rdquo;
                       </p>
-                    </div>
+                    )}
+
+                    {/* Video Player or Embed if video_url is present */}
+                    {story.video_url && (
+                      <div className="mt-2 mb-3 rounded-xl overflow-hidden bg-black/90 border border-slate-200">
+                        {story.video_url.includes("youtube.com") ||
+                        story.video_url.includes("youtu.be") ? (
+                          <iframe
+                            src={
+                              story.video_url.includes("watch?v=")
+                                ? story.video_url.replace("watch?v=", "embed/")
+                                : story.video_url
+                            }
+                            title={`${story.student_name} Video Clip`}
+                            className="w-full aspect-video"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <video
+                            src={story.video_url}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            className="w-full aspect-video object-cover"
+                          />
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="bg-slate-50 rounded-lg p-2.5 mb-3 border border-slate-100 flex items-start gap-2">
-                    <Briefcase className="w-4 h-4 text-navy-700 shrink-0 mt-0.5" />
-                    <span className="text-xs font-bold text-navy-900">
-                      {story.companyOrJob}
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                    <span className="text-emerald-700 font-bold flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Verified Passout
                     </span>
+                    {story.video_url && (
+                      <span className="text-gold font-bold flex items-center gap-1 text-[10px]">
+                        <Video className="w-3 h-3" /> Video Clip
+                      </span>
+                    )}
                   </div>
-
-                  <p className="text-xs text-slate-600 leading-relaxed italic">
-                    &ldquo;{story.story}&rdquo;
-                  </p>
                 </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                  <span>{story.batchYear}</span>
-                  <span className="text-emerald-700 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Verified Passout
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center max-w-md mx-auto shadow-sm">
+              <p className="text-sm font-bold text-navy-900">
+                No success stories published yet.
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                New graduate testimonials and video clips will appear here once published from the admin panel.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -390,35 +563,51 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {INITIAL_GALLERY_ITEMS.map((item) => (
-              <div
-                key={item.id}
-                onClick={() => setSelectedImage(item)}
-                className="group relative h-64 rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all border border-slate-200"
-              >
-                <Image
-                  src={item.imageUrl}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
-                <div className="absolute bottom-0 inset-x-0 p-4 text-white">
-                  <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-gold/20 text-gold-light border border-gold/30 mb-1">
-                    {item.category}
-                  </span>
-                  <h3 className="text-sm font-extrabold font-heading text-white group-hover:text-gold transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] text-slate-300 line-clamp-1 mt-0.5">
-                    {item.description}
-                  </p>
+          {gallery.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {gallery.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() =>
+                    setSelectedImage({
+                      imageUrl: item.photo_url,
+                      title: item.caption,
+                      description: item.category || item.folder || "Workshop Bay",
+                    })
+                  }
+                  className="group relative h-64 rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all border border-slate-200"
+                >
+                  <Image
+                    src={item.photo_url}
+                    alt={item.caption}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+                  <div className="absolute bottom-0 inset-x-0 p-4 text-white">
+                    {(item.category || item.folder) && (
+                      <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-gold/20 text-gold-light border border-gold/30 mb-1">
+                        {item.category || item.folder}
+                      </span>
+                    )}
+                    <h3 className="text-sm font-extrabold font-heading text-white group-hover:text-gold transition-colors">
+                      {item.caption}
+                    </h3>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200 text-center max-w-md mx-auto shadow-sm">
+              <p className="text-sm font-bold text-navy-900">
+                No workshop gallery photos uploaded yet.
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Workshop training photos and lab pictures will appear here once added in the admin panel.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -449,10 +638,13 @@ export default function HomePage() {
                 Get in Touch
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                Call our landline ({INSTITUTE.phone}) or message us on WhatsApp (+92 315 4037212) to inquire about available course seats.
+                Call our landline desk{landline ? ` (${landline})` : ""} or message us on WhatsApp{whatsapp1 ? ` (${whatsapp1})` : ""} to inquire about upcoming batch seats.
               </p>
               <a
-                href={getWhatsAppUrl("Hello, I want to inquire about upcoming batch admissions.")}
+                href={getWhatsAppUrl(
+                  "Hello, I want to inquire about upcoming batch admissions.",
+                  cleanWhatsApp
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs font-bold text-brandGreen hover:underline inline-flex items-center gap-1"
@@ -478,7 +670,7 @@ export default function HomePage() {
               </span>
             </div>
 
-            {/* Step 3: Direct Button to open Admission Form */}
+            {/* Step 3 */}
             <div className="bg-white rounded-2xl p-6 border-2 border-gold-brand/80 relative shadow-md hover:shadow-xl transition bg-gold-surface/30">
               <div className="w-10 h-10 rounded-full bg-gold-gradient text-navy-950 font-extrabold flex items-center justify-center text-base mb-4 shadow-sm">
                 3
@@ -487,7 +679,7 @@ export default function HomePage() {
                 Fill the Form
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                Complete the admission form online right now or in person at our Kot Addu registration desk.
+                Complete the admission form online right now or in person at our registration desk.
               </p>
               <button
                 onClick={() => openModal()}
@@ -518,7 +710,7 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
-          SECTION 9: FAQ PREVIEW (COMMON QUESTIONS, NO FEES)
+          SECTION 9: FAQ PREVIEW (FROM SUPABASE SETTINGS)
       ========================================================= */}
       <section id="faq" className="bg-white py-14 sm:py-20 border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -534,36 +726,47 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="space-y-3">
-            {FAQS.map((faq, index) => {
-              const isOpen = openFaqIndex === index;
-              return (
-                <div
-                  key={index}
-                  className="rounded-xl border border-slate-200 overflow-hidden transition-all bg-white"
-                >
-                  <button
-                    onClick={() => toggleFaq(index)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition"
+          {activeFaqs.length > 0 ? (
+            <div className="space-y-3">
+              {activeFaqs.map((faq, index) => {
+                const isOpen = openFaqIndex === index;
+                return (
+                  <div
+                    key={index}
+                    className="rounded-xl border border-slate-200 overflow-hidden transition-all bg-white"
                   >
-                    <span className="text-sm sm:text-base font-extrabold font-heading text-navy-900">
-                      {faq.question}
-                    </span>
-                    {isOpen ? (
-                      <ChevronUp className="w-5 h-5 text-gold-brand shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />
+                    <button
+                      onClick={() => toggleFaq(index)}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition"
+                    >
+                      <span className="text-sm sm:text-base font-extrabold font-heading text-navy-900">
+                        {faq.question}
+                      </span>
+                      {isOpen ? (
+                        <ChevronUp className="w-5 h-5 text-gold-brand shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />
+                      )}
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50 pt-3">
+                        {faq.answer}
+                      </div>
                     )}
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50 pt-3">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200 text-center max-w-md mx-auto shadow-sm">
+              <p className="text-sm font-bold text-navy-900">
+                No FAQs available at this time.
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Have questions? Contact our admissions desk directly via WhatsApp or phone call.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -582,7 +785,8 @@ export default function HomePage() {
                 Ready to Master an Industrial Technical Skill?
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                Campus: 88 Road, Near Benazir Income Support Office, Building Old Nadra Office, Kot Addu. Call +92 66 2240999 or message on WhatsApp.
+                Campus: {address || "88 Road, Near Benazir Income Support Office, Building Old Nadra Office, Kot Addu"}.
+                {landline && ` Call ${landline}`} or message on WhatsApp.
               </p>
             </div>
 
@@ -597,7 +801,7 @@ export default function HomePage() {
                 href="/contact"
                 className="py-3 px-5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs sm:text-sm font-bold border border-white/20 transition active:scale-95"
               >
-                View Campus & Map
+                View Campus &amp; Map
               </Link>
             </div>
           </div>

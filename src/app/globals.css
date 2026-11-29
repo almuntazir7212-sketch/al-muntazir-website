@@ -55,6 +55,29 @@
   box-shadow: 0 20px 40px -10px rgba(11, 44, 77, 0.15), 0 8px 18px -4px rgba(176, 141, 42, 0.2);
 }
 
+/* 3D Course Card Styling with Smooth Tilt and Depth */
+.course-card-3d {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+
+.course-card-3d:hover {
+  transform: translateY(-5px) rotateX(1.5deg) rotateY(-1deg);
+  box-shadow: 0 22px 45px -12px rgba(11, 44, 77, 0.18), 0 10px 22px -5px rgba(176, 141, 42, 0.22);
+}
+
+/* Ken Burns Subtle Slow Zoom on Course Photos */
+.ken-burns-zoom {
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.group:hover .ken-burns-zoom,
+.course-card-3d:hover .ken-burns-zoom {
+  transform: scale(1.07);
+}
+
 .gold-badge {
   background: linear-gradient(135deg, #fdf8eb 0%, #f7eccb 100%);
   border: 1px solid #e3b93e;
@@ -79,26 +102,26 @@
   background: #94741f;
 }
 
-/* Subtle WhatsApp Ripple Animation */
-@keyframes whatsapp-ripple {
+/* Subtle Gold WhatsApp Ripple Animation */
+@keyframes whatsapp-ripple-gold {
   0% {
-    transform: scale(0.95);
-    opacity: 0.65;
+    transform: scale(0.96);
+    opacity: 0.75;
   }
   50% {
     opacity: 0.35;
   }
   100% {
-    transform: scale(1.6);
+    transform: scale(1.68);
     opacity: 0;
   }
 }
 
 .whatsapp-ripple-1 {
-  animation: whatsapp-ripple 2.8s cubic-bezier(0.1, 0.45, 0.1, 1) infinite;
+  animation: whatsapp-ripple-gold 3s cubic-bezier(0.1, 0.45, 0.1, 1) infinite;
 }
 
 .whatsapp-ripple-2 {
-  animation: whatsapp-ripple 2.8s cubic-bezier(0.1, 0.45, 0.1, 1) infinite;
-  animation-delay: 1.4s;
+  animation: whatsapp-ripple-gold 3s cubic-bezier(0.1, 0.45, 0.1, 1) infinite;
+  animation-delay: 1.5s;
 }

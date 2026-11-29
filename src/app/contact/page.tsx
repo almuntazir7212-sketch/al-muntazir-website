@@ -11,16 +11,39 @@ import {
   ShieldCheck,
   Building,
 } from "lucide-react";
-import { INSTITUTE } from "@/data/institute";
-import { COURSES } from "@/data/courses";
+import { useInstitute } from "@/components/InstituteContext";
 import { buildContactMessage, getWhatsAppUrl } from "@/lib/utils";
 
 export default function ContactPage() {
+  const {
+    instituteName,
+    address,
+    landline,
+    whatsapp1,
+    whatsapp2,
+    timings,
+    licenceNo,
+    trademarkNo,
+    courses,
+  } = useInstitute();
+
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [course, setCourse] = useState(COURSES[0].name);
+  const [course, setCourse] = useState(
+    courses.length > 0 ? courses[0].course_name : "General Technical Trade"
+  );
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  // Sync default course if courses load after mount
+  React.useEffect(() => {
+    if (courses.length > 0 && !course) {
+      setCourse(courses[0].course_name);
+    }
+  }, [courses, course]);
+
+  const cleanWhatsApp1 = whatsapp1 ? whatsapp1.replace(/[^0-9]/g, "") : undefined;
+  const cleanWhatsApp2 = whatsapp2 ? whatsapp2.replace(/[^0-9]/g, "") : undefined;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +56,7 @@ export default function ContactPage() {
       message,
     });
 
-    const whatsappUrl = getWhatsAppUrl(formattedMessage, INSTITUTE.primaryWhatsAppClean);
+    const whatsappUrl = getWhatsAppUrl(formattedMessage, cleanWhatsApp1);
     setSubmitted(true);
     window.open(whatsappUrl, "_blank");
 
@@ -55,13 +78,13 @@ export default function ContactPage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold-brand/40 text-gold-light text-xs font-bold uppercase tracking-widest mb-3">
             <Building className="w-3.5 h-3.5 text-gold" />
-            <span>Kot Addu Campus Desk</span>
+            <span>Campus Desk</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black font-heading text-white tracking-tight">
-            Contact & Location
+            Contact &amp; Location
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto mt-3 leading-relaxed">
-            Reach out to our admissions team, schedule a workshop walkthrough, or visit our campus in Kot Addu.
+            Reach out to our admissions team at {instituteName}, schedule a workshop walkthrough, or visit our campus in Kot Addu.
           </p>
         </div>
       </section>
@@ -73,88 +96,104 @@ export default function ContactPage() {
             {/* Left Column: Contact Cards & Details (5 cols) */}
             <div className="lg:col-span-5 space-y-6">
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-                <div>
-                  <h3 className="text-lg font-black font-heading text-navy-900 mb-1">
-                    Campus Address
-                  </h3>
-                  <div className="flex items-start gap-3 mt-3 text-xs sm:text-sm text-slate-600">
-                    <MapPin className="w-5 h-5 text-gold-brand shrink-0 mt-0.5" />
-                    <span>{INSTITUTE.address}</span>
+                {address && (
+                  <div>
+                    <h3 className="text-lg font-black font-heading text-navy-900 mb-1">
+                      Campus Address
+                    </h3>
+                    <div className="flex items-start gap-3 mt-3 text-xs sm:text-sm text-slate-600">
+                      <MapPin className="w-5 h-5 text-gold-brand shrink-0 mt-0.5" />
+                      <span>{address}</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="pt-4 border-t border-slate-100">
                   <h3 className="text-lg font-black font-heading text-navy-900 mb-3">
-                    Telephone & WhatsApp
+                    Telephone &amp; WhatsApp
                   </h3>
                   <div className="space-y-3 text-xs sm:text-sm">
                     {/* Landline */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-navy-50 flex items-center justify-center text-navy-800 shrink-0">
-                        <Phone className="w-4 h-4" />
+                    {landline && (
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-navy-50 flex items-center justify-center text-navy-800 shrink-0">
+                          <Phone className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Landline Desk</p>
+                          <a href={`tel:${landline}`} className="font-extrabold text-navy-900 hover:text-gold-brand">
+                            {landline}
+                          </a>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-[11px] text-slate-400 font-semibold uppercase">Landline (Kot Addu)</p>
-                        <a href={`tel:${INSTITUTE.phone}`} className="font-extrabold text-navy-900 hover:text-gold-brand">
-                          {INSTITUTE.phone}
-                        </a>
-                      </div>
-                    </div>
+                    )}
 
                     {/* WhatsApp 1 */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                        <MessageCircle className="w-4 h-4" />
+                    {whatsapp1 && (
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+                          <MessageCircle className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Primary Admissions WhatsApp</p>
+                          <a
+                            href={getWhatsAppUrl("Hello, I am contacting you from your official website.", cleanWhatsApp1)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-extrabold text-navy-900 hover:text-brandGreen"
+                          >
+                            {whatsapp1}
+                          </a>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-[11px] text-slate-400 font-semibold uppercase">Primary Admissions WhatsApp</p>
-                        <a
-                          href={getWhatsAppUrl("Hello, I am contacting you from your official website.", INSTITUTE.primaryWhatsAppClean)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-extrabold text-navy-900 hover:text-brandGreen"
-                        >
-                          {INSTITUTE.primaryWhatsApp}
-                        </a>
-                      </div>
-                    </div>
+                    )}
 
                     {/* WhatsApp 2 */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                        <MessageCircle className="w-4 h-4" />
+                    {whatsapp2 && (
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+                          <MessageCircle className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Secondary WhatsApp</p>
+                          <a
+                            href={`https://wa.me/${cleanWhatsApp2}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-extrabold text-navy-900 hover:text-brandGreen"
+                          >
+                            {whatsapp2}
+                          </a>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-[11px] text-slate-400 font-semibold uppercase">Secondary WhatsApp</p>
-                        <a
-                          href={`https://wa.me/${INSTITUTE.secondaryWhatsAppClean}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-extrabold text-navy-900 hover:text-brandGreen"
-                        >
-                          {INSTITUTE.secondaryWhatsApp}
-                        </a>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Institute Timings */}
-                <div className="pt-4 border-t border-slate-100">
-                  <h3 className="text-lg font-black font-heading text-navy-900 mb-2">
-                    Training Hours
-                  </h3>
-                  <div className="flex items-start gap-3 text-xs sm:text-sm text-slate-600">
-                    <Clock className="w-4 h-4 text-gold-brand shrink-0 mt-0.5" />
-                    <span>{INSTITUTE.timingsPlaceholder}</span>
+                {timings && (
+                  <div className="pt-4 border-t border-slate-100">
+                    <h3 className="text-lg font-black font-heading text-navy-900 mb-2">
+                      Training Hours
+                    </h3>
+                    <div className="flex items-start gap-3 text-xs sm:text-sm text-slate-600">
+                      <Clock className="w-4 h-4 text-gold-brand shrink-0 mt-0.5" />
+                      <span>{timings}</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Official Registrations */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                  <span>Licence: <strong>{INSTITUTE.licenceNo}</strong></span>
-                  <span>Trade Mark: <strong>{INSTITUTE.tradeMarkNo}</strong></span>
-                </div>
+                {(licenceNo || trademarkNo) && (
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    {licenceNo && (
+                      <span>Licence: <strong>{licenceNo}</strong></span>
+                    )}
+                    {trademarkNo && (
+                      <span>Trade Mark: <strong>{trademarkNo}</strong></span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -207,17 +246,28 @@ export default function ContactPage() {
                     <label className="block text-xs font-bold text-navy-800 uppercase tracking-wider mb-1">
                       Interested Technical Trade *
                     </label>
-                    <select
-                      value={course}
-                      onChange={(e) => setCourse(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-gold-brand focus:ring-2 focus:ring-gold-brand/20 outline-none transition bg-white font-medium text-navy-900"
-                    >
-                      {COURSES.map((c) => (
-                        <option key={c.id} value={c.name}>
-                          {c.name} ({c.duration})
-                        </option>
-                      ))}
-                    </select>
+                    {courses.length > 0 ? (
+                      <select
+                        value={course}
+                        onChange={(e) => setCourse(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-gold-brand focus:ring-2 focus:ring-gold-brand/20 outline-none transition bg-white font-medium text-navy-900"
+                      >
+                        {courses.map((c) => (
+                          <option key={c.id} value={c.course_name}>
+                            {c.course_name} ({c.duration})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        required
+                        value={course}
+                        onChange={(e) => setCourse(e.target.value)}
+                        placeholder="Course name"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-gold-brand focus:ring-2 focus:ring-gold-brand/20 outline-none transition"
+                      />
+                    )}
                   </div>
 
                   <div>
@@ -253,10 +303,12 @@ export default function ContactPage() {
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 pt-1">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Inquiry delivers directly to admissions desk +92 315 4037212.</span>
-                  </div>
+                  {whatsapp1 && (
+                    <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 pt-1">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                      <span>Inquiry delivers directly to admissions desk {whatsapp1}.</span>
+                    </div>
+                  )}
                 </form>
               </div>
             </div>
@@ -270,12 +322,12 @@ export default function ContactPage() {
                   Campus Location Map
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Pull 88 Road, Near Benazir Income Support Office, Building Old Nadra Office, Kot Addu
+                  {address || "88 Road, Near Benazir Income Support Office, Building Old Nadra Office, Kot Addu"}
                 </p>
               </div>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  "Al-Muntazir Technical Training Center Kot Addu 88 Road"
+                  `${instituteName} Kot Addu 88 Road`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

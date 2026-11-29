@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import AdmissionModal from "@/components/AdmissionModal";
 import { AdmissionProvider } from "@/components/AdmissionContext";
+import { InstituteProvider } from "@/components/InstituteContext";
 import { INSTITUTE } from "@/data/institute";
 
 const archivo = Archivo({
@@ -87,13 +88,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${archivo.variable} ${manrope.variable}`}>
       <body className="min-h-screen flex flex-col bg-white text-slate-900 antialiased selection:bg-gold-light selection:text-navy-950">
-        <AdmissionProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <FloatingWhatsApp />
-          <AdmissionModal />
-        </AdmissionProvider>
+        <InstituteProvider>
+          <AdmissionProvider>
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <FloatingWhatsApp />
+            <AdmissionModal />
+          </AdmissionProvider>
+        </InstituteProvider>
       </body>
     </html>
   );

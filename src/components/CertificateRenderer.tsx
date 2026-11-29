@@ -474,20 +474,30 @@ export default function CertificateRenderer({ certificate }: Props) {
         </div>
 
         {/* Display Container with Aspect Ratio A4 Landscape */}
-        <div className="relative w-full aspect-[841.89/595.28] rounded-xl overflow-hidden shadow-2xl bg-white border border-slate-300">
+        <div className="relative w-full aspect-[841.89/595.28] min-h-[280px] sm:min-h-[400px] rounded-xl overflow-hidden shadow-2xl bg-white border-2 border-gold-brand/30">
           {isGenerating ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white gap-3">
-              <div className="w-8 h-8 border-4 border-gold-brand border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-bold text-navy-900">
-                Generating On-Demand High-Resolution Certificate...
-              </p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-50/90 backdrop-blur-sm gap-4 p-6 text-center">
+              <div className="relative">
+                <div className="w-14 h-14 border-4 border-gold-brand/20 border-t-gold-brand rounded-full animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-full bg-navy-900/10" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-extrabold font-heading text-navy-950">
+                  Rendering High-Resolution Certificate...
+                </p>
+                <p className="text-xs text-slate-500 font-medium">
+                  Applying official gold seals, QR verification &amp; signatures
+                </p>
+              </div>
             </div>
           ) : imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={imageUrl}
               alt={`Certificate ${certificate.certificate_id}`}
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain animate-fadeIn"
             />
           ) : null}
         </div>

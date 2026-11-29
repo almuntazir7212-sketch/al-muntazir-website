@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { INSTITUTE } from "@/data/institute";
+import { useInstitute } from "@/components/InstituteContext";
 import { getWhatsAppUrl } from "@/lib/utils";
 
 export default function FloatingWhatsApp() {
   const [isScrolling, setIsScrolling] = useState(false);
+  const { floatingWhatsapp, whatsapp1 } = useInstitute();
 
   useEffect(() => {
     let scrollTimeout: NodeJS.Timeout;
@@ -25,9 +26,10 @@ export default function FloatingWhatsApp() {
     };
   }, []);
 
+  const activeNumber = (floatingWhatsapp || whatsapp1 || "").replace(/[^0-9]/g, "");
   const whatsappUrl = getWhatsAppUrl(
     "Hello! I am visiting the Al-Muntazir Technical Training & Trade Center website and would like to ask a question.",
-    INSTITUTE.primaryWhatsAppClean
+    activeNumber || undefined
   );
 
   return (
@@ -40,23 +42,23 @@ export default function FloatingWhatsApp() {
       }`}
     >
       <div className="relative flex items-center justify-center">
-        {/* Subtle expanding ripple rings */}
+        {/* Subtle expanding gold ripple rings (soft gold rings expanding outward and fading) */}
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-full bg-[#25D366] whatsapp-ripple-1 pointer-events-none"
+          className="absolute inset-0 rounded-full border-2 border-[#e3b93e]/70 bg-[#e3b93e]/15 whatsapp-ripple-1 pointer-events-none"
         />
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-full bg-[#25D366] whatsapp-ripple-2 pointer-events-none"
+          className="absolute inset-0 rounded-full border-2 border-[#e3b93e]/70 bg-[#e3b93e]/15 whatsapp-ripple-2 pointer-events-none"
         />
 
-        {/* Circular WhatsApp Button (Icon Only) */}
+        {/* Circular WhatsApp Button (Icon Only - Green #25D366) */}
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="relative w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-transform duration-300 hover:scale-105 active:scale-95 border-2 border-white/20"
+          className="relative w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white flex items-center justify-center shadow-lg hover:shadow-2xl transition-transform duration-300 hover:scale-105 active:scale-95 border-2 border-white/25"
         >
           <svg
             viewBox="0 0 24 24"

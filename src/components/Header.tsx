@@ -5,13 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Phone, MessageCircle, Menu, X, ShieldCheck } from "lucide-react";
-import { INSTITUTE } from "@/data/institute";
+import { useInstitute } from "@/components/InstituteContext";
 import { getWhatsAppUrl } from "@/lib/utils";
 
 export default function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { instituteName, landline, whatsapp1, licenceNo, trademarkNo } =
+    useInstitute();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,6 +30,24 @@ export default function Header() {
     { label: "Contact", href: "/contact" },
   ];
 
+  const cleanWhatsApp = whatsapp1 ? whatsapp1.replace(/[^0-9]/g, "") : undefined;
+
+  // Split name for visual styling if it begins with Al-Muntazir
+  let primaryName = "Al-Muntazir";
+  let secondaryName = "Technical Training & Trade Center";
+  if (instituteName) {
+    if (instituteName.toLowerCase().startsWith("al-muntazir")) {
+      primaryName = "Al-Muntazir";
+      secondaryName = instituteName.slice(11).replace(/^[\s–—&-]+/, "").trim();
+      if (!secondaryName) {
+        secondaryName = "Technical Training & Trade Center";
+      }
+    } else {
+      primaryName = instituteName;
+      secondaryName = "";
+    }
+  }
+
   return (
     <header
       className={`sticky top-0 z-40 w-full transition-all duration-300 ${
@@ -42,7 +62,7 @@ export default function Header() {
           <Link
             href="/"
             className="flex items-center gap-2 sm:gap-2.5 shrink min-w-0 group focus:outline-none"
-            title={INSTITUTE.fullNameWithCity}
+            title={instituteName}
           >
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border-2 border-gold-brand shadow-md bg-white shrink-0">
               <Image
@@ -56,10 +76,12 @@ export default function Header() {
             </div>
             <div className="whitespace-nowrap overflow-hidden min-w-0">
               <span className="block text-xs sm:text-sm md:text-base lg:text-lg font-black font-heading tracking-tight text-white group-hover:text-gold transition-colors truncate">
-                Al-Muntazir
-                <span className="text-gold-light font-normal text-xs sm:text-sm md:text-base ml-1.5">
-                  Technical Training &amp; Trade Center
-                </span>
+                {primaryName}
+                {secondaryName && (
+                  <span className="text-gold-light font-normal text-xs sm:text-sm md:text-base ml-1.5">
+                    {secondaryName}
+                  </span>
+                )}
               </span>
             </div>
           </Link>
@@ -87,18 +109,23 @@ export default function Header() {
           {/* Header Action Buttons: Standard Blue Call + Green WhatsApp */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Standard Blue Call Button */}
-            <a
-              href={`tel:${INSTITUTE.phone}`}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-brandBlue hover:bg-brandBlue-hover text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 whitespace-nowrap"
-              title="Call Kot Addu Landline"
-            >
-              <Phone className="w-3.5 h-3.5" />
-              <span>Call</span>
-            </a>
+            {landline && (
+              <a
+                href={`tel:${landline}`}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-brandBlue hover:bg-brandBlue-hover text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 whitespace-nowrap"
+                title="Call Institute Landline"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Call</span>
+              </a>
+            )}
 
             {/* Standard Green WhatsApp Button */}
             <a
-              href={getWhatsAppUrl("Hello, I would like to inquire about admissions at Al-Muntazir Technical Training Center.")}
+              href={getWhatsAppUrl(
+                "Hello, I would like to inquire about admissions at Al-Muntazir Technical Training Center.",
+                cleanWhatsApp
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-brandGreen hover:bg-brandGreen-hover text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 whitespace-nowrap"
@@ -114,7 +141,11 @@ export default function Header() {
               className="lg:hidden p-1.5 rounded-lg text-slate-200 hover:text-gold hover:bg-navy-800 transition"
               aria-label="Toggle Navigation Menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
             </button>
           </div>
         </div>
@@ -143,13 +174,19 @@ export default function Header() {
             })}
           </div>
 
-          <div className="pt-2 border-t border-navy-800/80 flex items-center justify-between text-xs text-slate-400 px-2">
-            <span className="flex items-center gap-1.5 text-slate-300">
-              <ShieldCheck className="w-4 h-4 text-gold" />
-              Licence No: {INSTITUTE.licenceNo}
-            </span>
-            <span className="text-slate-400">Trade Mark: {INSTITUTE.tradeMarkNo}</span>
-          </div>
+          {(licenceNo || trademarkNo) && (
+            <div className="pt-2 border-t border-navy-800/80 flex items-center justify-between text-xs text-slate-400 px-2">
+              {licenceNo && (
+                <span className="flex items-center gap-1.5 text-slate-300">
+                  <ShieldCheck className="w-4 h-4 text-gold" />
+                  Licence No: {licenceNo}
+                </span>
+              )}
+              {trademarkNo && (
+                <span className="text-slate-400">Trade Mark: {trademarkNo}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
     </header>
