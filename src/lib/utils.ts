@@ -130,3 +130,17 @@ export function getMapEmbedUrl(mapUrl?: string): string {
   return defaultEmbed;
 }
 
+/**
+ * Formats a CNIC number into standard Pakistani 5-7-1 format (XXXXX-XXXXXXX-X).
+ * Strips all non-digit characters (including existing dashes or spaces),
+ * and re-applies 5-7-1. Gracefully falls back to original trimmed string if not 13 digits.
+ */
+export function formatCNIC(cnic?: string | null): string {
+  if (!cnic) return "";
+  const digits = cnic.replace(/\D/g, "");
+  if (digits.length === 13) {
+    return `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
+  }
+  return cnic.trim();
+}
+

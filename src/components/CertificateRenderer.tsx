@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { Download, Printer, CheckCircle2, ZoomIn } from "lucide-react";
 import { INSTITUTE } from "@/data/institute";
 import { CertificateRecord } from "@/lib/supabase";
+import { formatCNIC } from "@/lib/utils";
 
 interface Props {
   certificate: CertificateRecord;
@@ -205,7 +206,8 @@ export default function CertificateRenderer({ certificate }: Props) {
     ctx.fillText(`Mr. ${studentName}   S/o   ${fatherName}`, CANVAS_WIDTH / 2, 155 * scale);
 
     // "having N.I.C. No: ..." (Times-Italic, 14 pt) - File No removed per user spec
-    const cnicNumber = certificate.cnic || certificate.students?.cnic || "";
+    const rawCnic = certificate.cnic || certificate.students?.cnic || "";
+    const cnicNumber = formatCNIC(rawCnic);
     ctx.font = `italic ${13.5 * scale}px "Times New Roman", Times, serif`;
     ctx.fillText(`having N.I.C. No: ${cnicNumber}`, CANVAS_WIDTH / 2, 178 * scale);
 

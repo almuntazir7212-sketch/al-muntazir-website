@@ -17,6 +17,7 @@ import {
 import { supabase, CertificateRecord } from "@/lib/supabase";
 import { DataService } from "@/lib/data-service";
 import CertificateRenderer from "@/components/CertificateRenderer";
+import { formatCNIC } from "@/lib/utils";
 import { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -263,7 +264,7 @@ export default async function VerifyPage({ params }: Props) {
                 <span>CNIC Number</span>
               </div>
               <p className="text-sm sm:text-base font-extrabold text-navy-950">
-                {cert.cnic || "—"}
+                {formatCNIC(cert.cnic) || "—"}
               </p>
             </div>
 
