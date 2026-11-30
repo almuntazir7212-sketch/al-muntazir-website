@@ -40,170 +40,62 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// Built-in verified sample records for offline evaluation or fallback
-const DEMO_RECORDS: Record<string, Partial<CertificateRecord>> = {
-  "AMT-2026-0001": {
-    certificate_id: "AMT-2026-0001",
-    student_name: "Talha Hussain",
-    father_name: "Ghulam Hussain",
-    course_name: "Multi Welder",
-    duration: "4–5 Months",
-    issue_date: "2024-12-25",
-    status: "active",
-    held_from: "05-01-2024",
-    held_to: "25-12-2024",
-    marks_percentage: 89,
-    grade: "A",
-    subjects: [
-      "Safety Orientation", "Classification of Electrodes", "Welding Applications", "Welding Procedures", "SMAW & MIG Welders",
-      "Safety in Welding", "Electrodes", "Welding Metallurgy", "Schedules & Variables", "Gas Cutting",
-      "Principles of Welding", "Covered Electrodes", "Types of Joints", "Pre-Weld Preparations", "Non Destructive Tests",
-      "Welding Equipment", "Arc Welding Positions", "Welding Symbols", "Welding Defects", "WPS & WPQR"
-    ],
-  },
-  "AMT-2026-0002": {
-    certificate_id: "AMT-2026-0002",
-    student_name: "Abdul Rehman",
-    father_name: "Muhammad Aslam",
-    course_name: "Pipe Fitter",
-    duration: "2 Months",
-    issue_date: "2024-11-20",
-    status: "active",
-    held_from: "20-09-2024",
-    held_to: "20-11-2024",
-    marks_percentage: 88,
-    grade: "A",
-    subjects: [
-      "Safety Orientation", "Pipe Fittings & Flanges", "Pipe Cutting Methods", "Pipe Erection & Installation", "Welding Joints in Piping",
-      "Safety in Pipe Fitting", "Valves & Accessories", "Pipe Threading", "Pipe Supports & Hangers", "Piping Drawings & Isometrics",
-      "Measuring & Marking Tools", "Gaskets & Jointing Materials", "Pipe Bending Techniques", "Pressure Testing", "Piping Symbols & Codes",
-      "Pipe Materials & Types", "Flange Jointing & Bolting", "Pipe Fabrication", "Pipe Insulation & Painting", "Maintenance & Repair"
-    ],
-  },
-  "AMT-V13-TEST": {
-    certificate_id: "AMT-V13-TEST",
-    student_name: "Muhammad Farooq",
-    father_name: "Muhammad Sharif",
-    course_name: "6GR Welder",
-    duration: "3 Months",
-    issue_date: "2024-10-15",
-    status: "active",
-    held_from: "15-07-2024",
-    held_to: "15-10-2024",
-    marks_percentage: 92,
-    grade: "A+",
-    subjects: [
-      "Safety Orientation", "Pipe Welding Principles", "6G Position Welding", "6GR Position Welding", "Root Pass Techniques",
-      "Safety in Pipe Welding", "Electrodes for Pipe", "Hot Pass & Fill Pass", "Cap Pass", "Pipe Joint Preparation",
-      "Principles of Welding", "Pipe Beveling", "Welding Metallurgy", "Welding Symbols", "WPS & PQR",
-      "Welding Equipment", "GTAW Root Pass", "SMAW Fill & Cap", "Welding Defects", "NDT & Inspection"
-    ],
-  },
-};
-
 async function getCertificate(id: string): Promise<CertificateRecord | null> {
   const cleanId = decodeURIComponent(id).trim();
+  if (!cleanId || !supabase) return null;
 
-  // 1. Try Live Supabase Query if configured
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from("certificates")
-        .select("*, students(*)")
-        .or(`id.eq.${cleanId},certificate_id.eq.${cleanId}`)
-        .maybeSingle();
+  try {
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        cleanId
+      );
 
-      if (data && !error) {
-        return {
-          id: data.id,
-          certificate_id: data.certificate_id,
-          student_id: data.student_id,
-          issue_date: data.issue_date,
-          status: data.status || "active",
-          left_signatory_name: data.left_signatory_name || "TALHA HUSSAIN",
-          left_signatory_title: data.left_signatory_title || "Workshop Incharge",
-          left_signature_url: data.left_signature_url || "/images/signature_talha.png",
-          right_signatory_name: data.right_signatory_name || "IMDAD HUSSAIN",
-          right_signatory_title: data.right_signatory_title || "Project Incharge",
-          right_signature_url: data.right_signature_url || "/images/signature_imdad.png",
-          stamp_url: data.stamp_url || "/images/stamp.png",
-          subjects: data.subjects || [],
-          student_name: data.student_name || data.students?.student_name,
-          father_name: data.father_name || data.students?.father_name,
-          course_name: data.course_name || data.students?.course_name,
-          duration: data.duration || data.students?.duration,
-          marks_percentage: data.marks_percentage || (data.marks ? Number(data.marks) : 89),
-          grade: data.grade || "A",
-          held_from: data.held_from || "05-01-2024",
-          held_to: data.held_to || data.issue_date,
-        };
-      }
-    } catch {
-      // fallback to local records
+    let query = supabase.from("certificates").select("*");
+    if (isUuid) {
+      query = query.or(`id.eq.${cleanId},certificate_id.eq.${cleanId}`);
+    } else {
+      query = query.eq("certificate_id", cleanId);
     }
-  }
 
-  // 2. Check predefined demo records
-  if (DEMO_RECORDS[cleanId]) {
-    const d = DEMO_RECORDS[cleanId];
+    const { data, error } = await query.maybeSingle();
+
+    if (error || !data) {
+      if (error) console.error("Error fetching certificate:", error);
+      return null;
+    }
+
     return {
-      id: cleanId,
-      certificate_id: d.certificate_id!,
-      student_id: "demo-student-1",
-      issue_date: d.issue_date!,
-      status: (d.status as "active" | "revoked") || "active",
-      left_signatory_name: "TALHA HUSSAIN",
-      left_signatory_title: "Workshop Incharge",
-      left_signature_url: "/images/signature_talha.png",
-      right_signatory_name: "IMDAD HUSSAIN",
-      right_signatory_title: "Project Incharge",
-      right_signature_url: "/images/signature_imdad.png",
-      stamp_url: "/images/stamp.png",
-      subjects: d.subjects || [],
-      student_name: d.student_name,
-      father_name: d.father_name,
-      course_name: d.course_name,
-      duration: d.duration,
-      marks_percentage: d.marks_percentage,
-      grade: d.grade,
-      held_from: d.held_from,
-      held_to: d.held_to,
+      id: data.id,
+      certificate_id: data.certificate_id,
+      student_id: data.student_id || "",
+      issue_date: data.issue_date || "",
+      status: (data.status as "active" | "revoked") || "active",
+      left_signatory_name: data.left_signatory_name || "TALHA HUSSAIN",
+      left_signatory_title: data.left_signatory_title || "Workshop Incharge",
+      left_signature_url:
+        data.left_signature_url || "/images/signature_talha.png",
+      right_signatory_name: data.right_signatory_name || "IMDAD HUSSAIN",
+      right_signatory_title: data.right_signatory_title || "Project Incharge",
+      right_signature_url:
+        data.right_signature_url || "/images/signature_imdad.png",
+      stamp_url: data.stamp_url || "/images/stamp.png",
+      subjects: Array.isArray(data.subjects) ? data.subjects : [],
+      student_name: data.student_name || "",
+      father_name: data.father_name || "",
+      cnic: data.cnic || "",
+      course_name: data.course_name || "",
+      duration: data.duration || "",
+      marks: data.marks ? String(data.marks) : "",
+      marks_percentage: data.marks ? Number(data.marks) : undefined,
+      grade: data.grade || "",
+      held_from: data.held_from || "",
+      held_to: data.held_to || data.issue_date || "",
+      created_at: data.created_at || "",
     };
+  } catch (err) {
+    console.error("Failed to query certificate from Supabase:", err);
+    return null;
   }
-
-  // 3. Dynamic parser for valid AMT-ID format in demo mode if prefix matches
-  if (/^AMT-\d{4}-\d{4}$/i.test(cleanId)) {
-    return {
-      id: cleanId,
-      certificate_id: cleanId,
-      student_id: "demo-gen",
-      issue_date: new Date().toISOString().split("T")[0],
-      status: "active",
-      left_signatory_name: "TALHA HUSSAIN",
-      left_signatory_title: "Workshop Incharge",
-      left_signature_url: "/images/signature_talha.png",
-      right_signatory_name: "IMDAD HUSSAIN",
-      right_signatory_title: "Project Incharge",
-      right_signature_url: "/images/signature_imdad.png",
-      stamp_url: "/images/stamp.png",
-      subjects: [
-        "Safety Orientation", "Classification of Electrodes", "Welding Applications", "Welding Procedures", "SMAW & MIG Welders",
-        "Safety in Welding", "Electrodes", "Welding Metallurgy", "Schedules & Variables", "Gas Cutting",
-        "Principles of Welding", "Covered Electrodes", "Types of Joints", "Pre-Weld Preparations", "Non Destructive Tests",
-        "Welding Equipment", "Arc Welding Positions", "Welding Symbols", "Welding Defects", "WPS & WPQR"
-      ],
-      student_name: "Talha Hussain",
-      father_name: "Ghulam Hussain",
-      course_name: "Multi Welder",
-      duration: "4–5 Months",
-      marks_percentage: 89,
-      grade: "A",
-      held_from: "05-01-2024",
-      held_to: "25-12-2024",
-    };
-  }
-
-  return null;
 }
 
 export default async function VerifyPage({ params }: Props) {
@@ -349,7 +241,7 @@ export default async function VerifyPage({ params }: Props) {
                 <span>Student Name</span>
               </div>
               <p className="text-sm sm:text-base font-extrabold text-navy-950">
-                {cert.student_name}
+                {cert.student_name || "—"}
               </p>
             </div>
 
@@ -360,7 +252,18 @@ export default async function VerifyPage({ params }: Props) {
                 <span>Father&apos;s Name</span>
               </div>
               <p className="text-sm sm:text-base font-extrabold text-navy-950">
-                {cert.father_name}
+                {cert.father_name || "—"}
+              </p>
+            </div>
+
+            {/* CNIC */}
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase mb-1">
+                <FileCheck className="w-3.5 h-3.5 text-navy-800" />
+                <span>CNIC Number</span>
+              </div>
+              <p className="text-sm sm:text-base font-extrabold text-navy-950">
+                {cert.cnic || "—"}
               </p>
             </div>
 
@@ -371,7 +274,7 @@ export default async function VerifyPage({ params }: Props) {
                 <span>Certified Trade</span>
               </div>
               <p className="text-sm sm:text-base font-extrabold text-navy-950">
-                {cert.course_name}
+                {cert.course_name || "—"}
               </p>
             </div>
 
@@ -382,7 +285,35 @@ export default async function VerifyPage({ params }: Props) {
                 <span>Course Duration</span>
               </div>
               <p className="text-sm sm:text-base font-extrabold text-navy-950">
-                {cert.duration}
+                {cert.duration || "—"}
+              </p>
+            </div>
+
+            {/* Training Period */}
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase mb-1">
+                <Calendar className="w-3.5 h-3.5 text-navy-800" />
+                <span>Training Period</span>
+              </div>
+              <p className="text-sm sm:text-base font-extrabold text-navy-950">
+                {cert.held_from && cert.held_to
+                  ? `${cert.held_from} to ${cert.held_to}`
+                  : cert.held_from || cert.held_to || "—"}
+              </p>
+            </div>
+
+            {/* Marks & Grade */}
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase mb-1">
+                <Award className="w-3.5 h-3.5 text-navy-800" />
+                <span>Marks &amp; Grade</span>
+              </div>
+              <p className="text-sm sm:text-base font-extrabold text-navy-950">
+                {cert.marks_percentage || cert.marks
+                  ? `${cert.marks_percentage || cert.marks}% (Grade ${cert.grade || "A"})`
+                  : cert.grade
+                  ? `Grade ${cert.grade}`
+                  : "—"}
               </p>
             </div>
 
@@ -393,7 +324,7 @@ export default async function VerifyPage({ params }: Props) {
                 <span>Issue Date</span>
               </div>
               <p className="text-sm sm:text-base font-extrabold text-navy-950">
-                {cert.issue_date}
+                {cert.issue_date || "—"}
               </p>
             </div>
 

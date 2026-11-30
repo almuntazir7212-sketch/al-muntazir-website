@@ -1,18 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  "https://pewkkdybeyiixlregygj.supabase.co";
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBld2trZHliZXlpaXhscmVneWdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NDc3MDUsImV4cCI6MjExMTAyMzcwNX0.lCS-nUxMmmXtuFphoN55ucsR6lYfxKdzyjl3wqyYHKI";
 
-/**
- * Shared Supabase Client
- * Note: If environment variables are not yet populated (e.g. during local build
- * or before the user connects their Supabase credentials), queries return null/empty
- * and fallback demo records are utilized seamlessly.
- */
-export const supabase =
-  supabaseUrl && supabaseAnonKey
-    ? createClient(supabaseUrl, supabaseAnonKey)
-    : null;
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export interface StudentRecord {
   id: string;
@@ -28,7 +23,7 @@ export interface StudentRecord {
 export interface CertificateRecord {
   id: string;
   certificate_id: string;
-  student_id: string;
+  student_id?: string;
   issue_date: string;
   status: "active" | "revoked";
   left_signatory_name: string;
@@ -42,10 +37,13 @@ export interface CertificateRecord {
   students?: StudentRecord;
   student_name?: string;
   father_name?: string;
+  cnic?: string;
   course_name?: string;
   duration?: string;
+  marks?: string;
   marks_percentage?: number;
   grade?: string;
   held_from?: string;
   held_to?: string;
+  created_at?: string;
 }

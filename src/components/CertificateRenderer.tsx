@@ -199,18 +199,18 @@ export default function CertificateRenderer({ certificate }: Props) {
     ctx.fillText("This is to certify that", CANVAS_WIDTH / 2, 130 * scale);
 
     // Student Name Line: "Mr. [student_name] S/o [father_name]" (Times-BoldItalic, 17 pt)
-    const studentName = certificate.student_name || certificate.students?.student_name || "Talha Hussain";
-    const fatherName = certificate.father_name || certificate.students?.father_name || "Ghulam Hussain";
+    const studentName = certificate.student_name || certificate.students?.student_name || "";
+    const fatherName = certificate.father_name || certificate.students?.father_name || "";
     ctx.font = `italic bold ${17 * scale}px "Times New Roman", Times, serif`;
     ctx.fillText(`Mr. ${studentName}   S/o   ${fatherName}`, CANVAS_WIDTH / 2, 155 * scale);
 
     // "having N.I.C. No: ..." (Times-Italic, 14 pt) - File No removed per user spec
-    const cnicNumber = certificate.students?.cnic || "36302-2480530-9";
+    const cnicNumber = certificate.cnic || certificate.students?.cnic || "";
     ctx.font = `italic ${13.5 * scale}px "Times New Roman", Times, serif`;
     ctx.fillText(`having N.I.C. No: ${cnicNumber}`, CANVAS_WIDTH / 2, 178 * scale);
 
-    // Course Name: e.g. "Multi Welder Training Program" (Times-BoldItalic, 32 pt, Navy #0B2C4D)
-    const rawCourseName = certificate.course_name || certificate.students?.course_name || "Multi Welder";
+    // Course Name: e.g. "Pipe Fitter Training Program" (Times-BoldItalic, 32 pt, Navy #0B2C4D)
+    const rawCourseName = certificate.course_name || certificate.students?.course_name || "";
     const courseTitle = rawCourseName.includes("Training")
       ? rawCourseName
       : `${rawCourseName} Training Program`;
@@ -220,8 +220,8 @@ export default function CertificateRenderer({ certificate }: Props) {
     ctx.fillText(courseTitle, CANVAS_WIDTH / 2, 222 * scale);
 
     // "Held from [date] to [date]" (Times-Italic, 14 pt)
-    const heldFrom = certificate.held_from || "05-01-2024";
-    const heldTo = certificate.held_to || certificate.issue_date || "25-12-2024";
+    const heldFrom = certificate.held_from || "";
+    const heldTo = certificate.held_to || certificate.issue_date || "";
     ctx.fillStyle = "#1A1A1A";
     ctx.font = `italic ${13.5 * scale}px "Times New Roman", Times, serif`;
     ctx.fillText(`Held from ${heldFrom} to ${heldTo}`, CANVAS_WIDTH / 2, 252 * scale);
@@ -234,8 +234,8 @@ export default function CertificateRenderer({ certificate }: Props) {
     );
 
     // "marks obtained ...% Grade “...”" (Times-Italic, 14 pt)
-    const marks = certificate.marks_percentage || 89;
-    const grade = certificate.grade || "A";
+    const marks = certificate.marks_percentage ?? (certificate.marks ? Number(certificate.marks) : "");
+    const grade = certificate.grade || "";
     ctx.fillText(`marks obtained ${marks} % Grade “ ${grade} ”`, CANVAS_WIDTH / 2, 294 * scale);
 
     // 8. Subjects Grid (20 subjects: 4 columns x 5 rows)
@@ -263,14 +263,9 @@ export default function CertificateRenderer({ certificate }: Props) {
     ctx.stroke();
 
     // 20 Subjects (4 columns x 5 rows)
-    const subjectsList = certificate.subjects && certificate.subjects.length >= 20
+    const subjectsList = Array.isArray(certificate.subjects) && certificate.subjects.length > 0
       ? certificate.subjects
-      : [
-          "Safety Orientation", "Classification of Electrodes", "Welding Applications", "Welding Procedures", "SMAW & MIG Welders",
-          "Safety in Welding", "Electrodes", "Welding Metallurgy", "Schedules & Variables", "Gas Cutting",
-          "Principles of Welding", "Covered Electrodes", "Types of Joints", "Pre-Weld Preparations", "Non Destructive Tests",
-          "Welding Equipment", "Arc Welding Positions", "Welding Symbols", "Welding Defects", "WPS & WPQR"
-        ];
+      : [];
 
     const colWidth = tableWidth / 4;
     const rowHeight = 16.5 * scale;
@@ -293,9 +288,10 @@ export default function CertificateRenderer({ certificate }: Props) {
     // LEFT SIGNATORY: TALHA HUSSAIN (Workshop Incharge)
     const leftSigX = 140 * scale;
     try {
-      const talhaSigImg = await loadImage(
-        certificate.left_signature_url || "/images/signature_talha.png"
-      );
+      const leftSigPath = certificate.left_signature_url
+        ? certificate.left_signature_url.replace(/^\/assets\//, "/images/")
+        : "/images/signature_talha.png";
+      const talhaSigImg = await loadImage(leftSigPath);
       // 86x53 pt scaled
       ctx.drawImage(talhaSigImg, leftSigX - 43 * scale, sigLineY - 48 * scale, 86 * scale, 53 * scale);
     } catch {
@@ -331,9 +327,10 @@ export default function CertificateRenderer({ certificate }: Props) {
 
     // Imdad Signature
     try {
-      const imdadSigImg = await loadImage(
-        certificate.right_signature_url || "/images/signature_imdad.png"
-      );
+      const rightSigPath = certificate.right_signature_url
+        ? certificate.right_signature_url.replace(/^\/assets\//, "/images/")
+        : "/images/signature_imdad.png";
+      const imdadSigImg = await loadImage(rightSigPath);
       // 64x28 pt scaled
       ctx.drawImage(
         imdadSigImg,
@@ -348,9 +345,10 @@ export default function CertificateRenderer({ certificate }: Props) {
 
     // Official Stamp (115x115 pt transparent blue, slightly overlapping above Imdad signature)
     try {
-      const stampImg = await loadImage(
-        certificate.stamp_url || "/images/stamp.png"
-      );
+      const stampPath = certificate.stamp_url
+        ? certificate.stamp_url.replace(/^\/assets\//, "/images/")
+        : "/images/stamp.png";
+      const stampImg = await loadImage(stampPath);
       const stampSize = 115 * scale;
       ctx.drawImage(
         stampImg,
