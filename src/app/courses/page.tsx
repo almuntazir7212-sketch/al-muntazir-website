@@ -20,7 +20,7 @@ import { getWhatsAppUrl, buildCourseInquiryMessage } from "@/lib/utils";
 
 export default function CoursesPage() {
   const { openModal } = useAdmissionModal();
-  const { courses, whatsapp1, licenceNo, trademarkNo, instituteName } =
+  const { courses, whatsapp1, licenceNo, trademarkNo, instituteName, isLoading } =
     useInstitute();
   const [expandedCourse, setExpandedCourse] = useState<string | null>(null);
 
@@ -54,7 +54,29 @@ export default function CoursesPage() {
       {/* Courses Grid */}
       <section className="py-14 sm:py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {courses.length > 0 ? (
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div
+                  key={n}
+                  className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm animate-pulse flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="w-full h-52 sm:h-56 bg-slate-200" />
+                    <div className="p-5 space-y-3">
+                      <div className="h-6 bg-slate-200 rounded w-3/4" />
+                      <div className="h-4 bg-slate-100 rounded w-full" />
+                      <div className="h-4 bg-slate-100 rounded w-2/3" />
+                    </div>
+                  </div>
+                  <div className="p-5 pt-0 space-y-2">
+                    <div className="h-10 bg-slate-100 rounded-xl" />
+                    <div className="h-9 bg-slate-50 rounded-xl" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : courses.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {courses.map((course) => {
                 const isExpanded = expandedCourse === course.id;

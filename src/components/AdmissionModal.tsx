@@ -137,7 +137,7 @@ export default function AdmissionModal() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g. 03154037212"
+                placeholder="e.g. 03144037212"
                 className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-gold-brand focus:ring-2 focus:ring-gold-brand/20 outline-none transition"
               />
             </div>

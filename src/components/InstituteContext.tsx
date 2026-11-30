@@ -15,9 +15,10 @@ import {
   SuccessStory,
 } from "@/types/institute";
 import { DataService } from "@/lib/data-service";
+import { DEFAULT_INSTITUTE_SETTINGS } from "@/lib/constants";
 
 interface InstituteContextType {
-  settings: InstituteSettings | null;
+  settings: InstituteSettings;
   courses: Course[];
   gallery: GalleryPhoto[];
   stories: SuccessStory[];
@@ -45,7 +46,9 @@ const InstituteContext = createContext<InstituteContextType | undefined>(
 );
 
 export function InstituteProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<InstituteSettings | null>(null);
+  const [settings, setSettings] = useState<InstituteSettings>(
+    DEFAULT_INSTITUTE_SETTINGS
+  );
   const [courses, setCourses] = useState<Course[]>([]);
   const [gallery, setGallery] = useState<GalleryPhoto[]>([]);
   const [stories, setStories] = useState<SuccessStory[]>([]);
@@ -84,21 +87,28 @@ export function InstituteProvider({ children }: { children: ReactNode }) {
     stories,
     isLoading,
     refresh: loadData,
-    instituteName: settings?.name || "Al-Muntazir Technical Training & Trade Center",
-    ownerName: settings?.owner || "",
-    licenceNo: settings?.licence_no || "",
-    trademarkNo: settings?.trademark_no || "",
-    address: settings?.address || "",
-    landline: settings?.landline || "",
-    whatsapp1: settings?.whatsapp1 || "",
-    whatsapp2: settings?.whatsapp2 || "",
-    timings: settings?.timings || "",
+    instituteName:
+      settings.name || "Al-Muntazir Technical Training & Trade Center",
+    ownerName: settings.owner || "Haji Imdad Hussain",
+    licenceNo: settings.licence_no || "H.213918-6",
+    trademarkNo: settings.trademark_no || "909294",
+    address:
+      settings.address ||
+      "Pull 88 Road, Near Benazir Income Support Office, Building Old Nadra Office, Kot Addu",
+    landline: settings.landline || "+92 66 2240999",
+    whatsapp1: settings.whatsapp1 || "+92 314 4037212",
+    whatsapp2: settings.whatsapp2 || "+92 333 4060028",
+    timings: settings.timings || "Mon–Sat 8:00 AM – 5:00 PM",
     floatingWhatsapp:
-      settings?.floating_whatsapp || settings?.whatsapp1 || "",
-    heroHeadline: settings?.hero_headline || "",
-    heroSubtext: settings?.hero_subtext || "",
-    aboutText: settings?.about_text || "",
-    footerText: settings?.footer_text || "",
+      settings.floating_whatsapp || settings.whatsapp1 || "+92 314 4037212",
+    heroHeadline:
+      settings.hero_headline ||
+      "Premier Technical Training & Trade Center in Kot Addu",
+    heroSubtext:
+      settings.hero_subtext ||
+      "Empowering youth with certified technical trade skills, government-licensed trade tests, and direct international employment pathways.",
+    aboutText: settings.about_text || "",
+    footerText: settings.footer_text || "",
   };
 
   return (

@@ -5,13 +5,14 @@ import {
   GalleryPhoto,
   SuccessStory,
 } from "@/types/institute";
+import { DEFAULT_INSTITUTE_SETTINGS } from "@/lib/constants";
 
 export const DataService = {
   /**
    * Fetch institute settings from Supabase (`settings` table, key: 'institute_info').
    */
-  async getInstituteSettings(): Promise<InstituteSettings | null> {
-    if (!supabase) return null;
+  async getInstituteSettings(): Promise<InstituteSettings> {
+    if (!supabase) return DEFAULT_INSTITUTE_SETTINGS;
     try {
       const { data, error } = await supabase
         .from("settings")
@@ -20,12 +21,23 @@ export const DataService = {
         .maybeSingle();
 
       if (error || !data || !data.value) {
-        return null;
+        return DEFAULT_INSTITUTE_SETTINGS;
       }
-      return data.value as InstituteSettings;
+      return {
+        ...DEFAULT_INSTITUTE_SETTINGS,
+        ...data.value,
+        social_links: {
+          ...DEFAULT_INSTITUTE_SETTINGS.social_links,
+          ...(data.value.social_links || {}),
+        },
+        faqs:
+          Array.isArray(data.value.faqs) && data.value.faqs.length > 0
+            ? data.value.faqs
+            : DEFAULT_INSTITUTE_SETTINGS.faqs,
+      } as InstituteSettings;
     } catch (err) {
       console.warn("Failed to fetch institute settings:", err);
-      return null;
+      return DEFAULT_INSTITUTE_SETTINGS;
     }
   },
 

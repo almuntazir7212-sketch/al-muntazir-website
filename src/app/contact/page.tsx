@@ -236,7 +236,7 @@ export default function ContactPage() {
                         required
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="e.g. 03154037212"
+                        placeholder="e.g. 03144037212"
                         className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-gold-brand focus:ring-2 focus:ring-gold-brand/20 outline-none transition"
                       />
                     </div>
@@ -326,12 +326,10 @@ export default function ContactPage() {
                 </p>
               </div>
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  `${instituteName} Kot Addu 88 Road`
-                )}`}
+                href="https://www.google.com/maps/place/Al-Muntazir+Technical+Training+Centre/@30.4540473,70.9738084,17z/data=!3m1!4b1!4m6!3m5!1s0x6062445b24c2351f:0xb26bc59a4a8dd476!8m2!3d30.4540473!4d70.9738084!16s%2Fg%2F11yz6g751b"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-bold text-navy-800 hover:text-gold-brand underline hidden sm:inline"
+                className="text-xs font-bold text-navy-800 hover:text-gold-brand underline"
               >
                 Open in Google Maps
               </a>
@@ -341,7 +339,7 @@ export default function ContactPage() {
             <div className="w-full h-80 sm:h-96 relative bg-slate-100">
               <iframe
                 title="Al-Muntazir Technical Training Center Map"
-                src="https://maps.google.com/maps?q=Kot%20Addu%2088%20Road&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                src="https://maps.google.com/maps?q=30.4540473,70.9738084+(Al-Muntazir+Technical+Training+Centre)&t=&z=17&ie=UTF8&iwloc=B&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

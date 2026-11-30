@@ -46,6 +46,7 @@ export default function HomePage() {
     gallery,
     stories,
     settings,
+    isLoading,
   } = useInstitute();
 
   const [selectedImage, setSelectedImage] = useState<SelectedImageState | null>(
@@ -125,20 +126,12 @@ export default function HomePage() {
 
             {/* Big White Bold Heading (Archivo 800-900) */}
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-heading tracking-tight text-white leading-[1.12] mb-5">
-              {heroHeadline || (
-                <>
-                  Learn a Skill. <br />
-                  <span className="text-transparent bg-clip-text bg-gold-gradient">
-                    Build Your Future.
-                  </span>
-                </>
-              )}
+              {heroHeadline}
             </h1>
 
             {/* Subtext */}
             <p className="text-sm sm:text-lg text-slate-200 font-medium leading-relaxed max-w-2xl mx-auto mb-8">
-              {heroSubtext ||
-                "Certified technical courses — every course ends with a certificate carrying an online QR verification code."}
+              {heroSubtext}
             </p>
 
             {/* Hero Buttons: Compact, side-by-side, mobile-optimized */}
@@ -237,7 +230,20 @@ export default function HomePage() {
           </div>
 
           {/* Course Cards Grid */}
-          {courses.length > 0 ? (
+          {isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="bg-white rounded-2xl overflow-hidden border border-slate-200 p-4 animate-pulse space-y-3"
+                >
+                  <div className="w-full h-40 bg-slate-200 rounded-xl" />
+                  <div className="h-5 bg-slate-200 rounded w-3/4" />
+                  <div className="h-3 bg-slate-100 rounded w-full" />
+                </div>
+              ))}
+            </div>
+          ) : courses.length > 0 ? (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
                 {courses.map((course) => {
