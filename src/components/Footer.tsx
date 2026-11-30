@@ -20,6 +20,7 @@ export default function Footer() {
     footerText,
     courses,
     settings,
+    isLoading,
   } = useInstitute();
 
   const socialLinks = settings?.social_links || {};
@@ -233,7 +234,16 @@ export default function Footer() {
             <h4 className="text-white font-extrabold font-heading text-sm uppercase tracking-wider mb-4 border-l-2 border-gold-brand pl-2.5">
               Technical Trades
             </h4>
-            {courses.length > 0 ? (
+            {isLoading ? (
+              <div className="space-y-2.5">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="flex items-center justify-between animate-pulse">
+                    <div className="h-3.5 bg-navy-800 rounded w-28" />
+                    <div className="h-3 bg-navy-900 rounded w-14" />
+                  </div>
+                ))}
+              </div>
+            ) : courses.length > 0 ? (
               <ul className="space-y-2 text-xs">
                 {courses.slice(0, 6).map((c) => (
                   <li key={c.id}>

@@ -10,9 +10,11 @@ import {
   CheckCircle2,
   ShieldCheck,
   Building,
+  ExternalLink,
 } from "lucide-react";
 import { useInstitute } from "@/components/InstituteContext";
-import { buildContactMessage, getWhatsAppUrl } from "@/lib/utils";
+import { buildContactMessage, getWhatsAppUrl, getMapEmbedUrl } from "@/lib/utils";
+import { DEFAULT_MAP_URL } from "@/lib/constants";
 
 export default function ContactPage() {
   const {
@@ -25,7 +27,11 @@ export default function ContactPage() {
     licenceNo,
     trademarkNo,
     courses,
+    mapUrl,
   } = useInstitute();
+
+  const targetMapUrl = mapUrl || DEFAULT_MAP_URL;
+  const embedUrl = getMapEmbedUrl(targetMapUrl);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -326,20 +332,21 @@ export default function ContactPage() {
                 </p>
               </div>
               <a
-                href="https://www.google.com/maps/place/Al-Muntazir+Technical+Training+Centre/@30.4540473,70.9738084,17z/data=!3m1!4b1!4m6!3m5!1s0x6062445b24c2351f:0xb26bc59a4a8dd476!8m2!3d30.4540473!4d70.9738084!16s%2Fg%2F11yz6g751b"
+                href={targetMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-bold text-navy-800 hover:text-gold-brand underline"
+                className="text-xs font-bold text-navy-800 hover:text-gold-brand underline flex items-center gap-1"
               >
-                Open in Google Maps
+                <span>Open in Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5 text-gold-brand" />
               </a>
             </div>
 
             {/* Embedded Google Map */}
-            <div className="w-full h-80 sm:h-96 relative bg-slate-100">
+            <div className="w-full h-80 sm:h-96 relative bg-slate-100 group">
               <iframe
                 title="Al-Muntazir Technical Training Center Map"
-                src="https://maps.google.com/maps?q=30.4540473,70.9738084+(Al-Muntazir+Technical+Training+Centre)&t=&z=17&ie=UTF8&iwloc=B&output=embed"
+                src={embedUrl}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
@@ -347,6 +354,15 @@ export default function ContactPage() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
+              <a
+                href={targetMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-950/90 hover:bg-navy-900 text-white text-xs font-bold shadow-lg border border-gold-brand/40 backdrop-blur-sm transition-all hover:scale-105 active:scale-95"
+              >
+                <span>📍 Open Place in Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5 text-gold" />
+              </a>
             </div>
           </div>
         </div>

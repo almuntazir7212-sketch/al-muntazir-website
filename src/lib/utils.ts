@@ -70,3 +70,63 @@ export function buildContactMessage(data: {
     `Sent from ${INSTITUTE.domain}`,
   ].join("\n");
 }
+
+/**
+ * Converts any Google Maps place URL, CID, short link or query into a place embed iframe URL.
+ * Defaults to the verified Al-Muntazir Technical Training Centre place embed.
+ */
+export function getMapEmbedUrl(mapUrl?: string): string {
+  const defaultEmbed =
+    "https://maps.google.com/maps?cid=12856586827725657206&output=embed";
+  if (!mapUrl || typeof mapUrl !== "string") return defaultEmbed;
+
+  const trimmed = mapUrl.trim();
+  if (!trimmed) return defaultEmbed;
+
+  // Known short link or CID for Al-Muntazir Technical Training Centre
+  if (
+    trimmed.includes("maps.app.goo.gl/aJeyGD87DptBatq6A") ||
+    trimmed.includes("12856586827725657206") ||
+    trimmed.includes("0xb26bc59a4a8dd476")
+  ) {
+    return defaultEmbed;
+  }
+
+  // Already an embed url
+  if (trimmed.includes("output=embed") || trimmed.includes("/maps/embed")) {
+    return trimmed;
+  }
+
+  // Google Maps Hex CID pattern :0x([0-9a-fA-F]+)
+  const hexCidMatch = trimmed.match(/:0x([0-9a-fA-F]+)/);
+  if (hexCidMatch) {
+    try {
+      const decimalCid = BigInt("0x" + hexCidMatch[1]).toString();
+      return `https://maps.google.com/maps?cid=${decimalCid}&output=embed`;
+    } catch {
+      // ignore and fallback to next matcher
+    }
+  }
+
+  // Direct decimal CID parameter
+  const cidParamMatch = trimmed.match(/[?&]cid=(\d+)/);
+  if (cidParamMatch) {
+    return `https://maps.google.com/maps?cid=${cidParamMatch[1]}&output=embed`;
+  }
+
+  // Google Maps /place/<Place+Name>
+  const placeMatch = trimmed.match(/\/place\/([^/@?#]+)/);
+  if (placeMatch) {
+    const placeName = decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
+    return `https://maps.google.com/maps?q=${encodeURIComponent(placeName)}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
+  }
+
+  // Search query parameter
+  const qMatch = trimmed.match(/[?&]q=([^&]+)/);
+  if (qMatch) {
+    return `https://maps.google.com/maps?q=${qMatch[1]}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
+  }
+
+  return defaultEmbed;
+}
+

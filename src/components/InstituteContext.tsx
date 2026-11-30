@@ -15,7 +15,7 @@ import {
   SuccessStory,
 } from "@/types/institute";
 import { DataService } from "@/lib/data-service";
-import { DEFAULT_INSTITUTE_SETTINGS } from "@/lib/constants";
+import { DEFAULT_INSTITUTE_SETTINGS, DEFAULT_MAP_URL } from "@/lib/constants";
 
 interface InstituteContextType {
   settings: InstituteSettings;
@@ -39,6 +39,7 @@ interface InstituteContextType {
   heroSubtext: string;
   aboutText: string;
   footerText: string;
+  mapUrl: string;
 }
 
 const InstituteContext = createContext<InstituteContextType | undefined>(
@@ -109,6 +110,7 @@ export function InstituteProvider({ children }: { children: ReactNode }) {
       "Empowering youth with certified technical trade skills, government-licensed trade tests, and direct international employment pathways.",
     aboutText: settings.about_text || "",
     footerText: settings.footer_text || "",
+    mapUrl: settings.map_url || DEFAULT_MAP_URL,
   };
 
   return (

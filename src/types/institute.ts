@@ -8,6 +8,7 @@ export interface InstituteSettings {
   whatsapp1: string;
   whatsapp2: string;
   timings: string;
+  map_url?: string;
   hero_headline?: string;
   hero_subtext?: string;
   about_text?: string;

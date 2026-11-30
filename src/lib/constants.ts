@@ -1,5 +1,8 @@
 import { InstituteSettings } from "@/types/institute";
 
+export const DEFAULT_MAP_URL =
+  "https://www.google.com/maps/place/Al-Muntazir+Technical+Training+Centre/@30.4540473,70.9738084,17z/data=!3m1!4b1!4m6!3m5!1s0x6062445b24c2351f:0xb26bc59a4a8dd476!8m2!3d30.4540473!4d70.9738084!16s%2Fg%2F11yz6g751b";
+
 export const DEFAULT_INSTITUTE_SETTINGS: InstituteSettings = {
   name: "Al-Muntazir Technical Training & Trade Center, Kot Addu",
   owner: "Haji Imdad Hussain",
@@ -10,6 +13,7 @@ export const DEFAULT_INSTITUTE_SETTINGS: InstituteSettings = {
   whatsapp1: "+92 314 4037212",
   whatsapp2: "+92 333 4060028",
   timings: "Monday to Saturday: 8:00 AM - 5:00 PM (Friday break: 12:30 PM - 2:30 PM)",
+  map_url: DEFAULT_MAP_URL,
   hero_headline: "Premier Technical Training & Trade Center in Kot Addu",
   hero_subtext: "Empowering youth with certified technical trade skills, government-licensed trade tests, and direct international employment pathways.",
   about_text: "Al-Muntazir Technical Training & Trade Center is a leading technical training and certification institute located in Kot Addu, Punjab. Operating under Government Licence No. H.213918-6 and Trade Mark No. 909294, we provide hands-on workshop training across welding, pipe fabrication, electrical, plumbing, and industrial trades.",
