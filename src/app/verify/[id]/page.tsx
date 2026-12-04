@@ -45,17 +45,21 @@ async function getCertificate(id: string): Promise<CertificateRecord | null> {
   const cleanId = decodeURIComponent(id).trim();
   if (!cleanId || !supabase) return null;
 
+  const lookupId = /^\d+$/.test(cleanId)
+    ? `AMT-2026-${cleanId.padStart(4, "0")}`
+    : cleanId;
+
   try {
     const isUuid =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        cleanId
+        lookupId
       );
 
     let query = supabase.from("certificates").select("*");
     if (isUuid) {
-      query = query.or(`id.eq.${cleanId},certificate_id.eq.${cleanId}`);
+      query = query.or(`id.eq.${lookupId},certificate_id.eq.${lookupId}`);
     } else {
-      query = query.eq("certificate_id", cleanId);
+      query = query.eq("certificate_id", lookupId);
     }
 
     const { data, error } = await query.maybeSingle();

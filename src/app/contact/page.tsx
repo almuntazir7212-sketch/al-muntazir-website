@@ -387,7 +387,15 @@ export default function ContactPage() {
                 href={targetMapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-950/90 hover:bg-navy-900 text-white text-xs font-bold shadow-lg border border-gold-brand/40 backdrop-blur-sm transition-all hover:scale-105 active:scale-95"
+                aria-label="Open location in Google Maps"
+                title="Click to open location in Google Maps"
+                className="absolute inset-0 z-10 cursor-pointer bg-transparent"
+              />
+              <a
+                href={targetMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-950/90 hover:bg-navy-900 text-white text-xs font-bold shadow-lg border border-gold-brand/40 backdrop-blur-sm transition-all hover:scale-105 active:scale-95"
               >
                 <span>📍 Open Place in Google Maps</span>
                 <ExternalLink className="w-3.5 h-3.5 text-gold" />
