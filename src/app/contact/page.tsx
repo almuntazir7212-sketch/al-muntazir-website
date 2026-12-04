@@ -13,7 +13,12 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useInstitute } from "@/components/InstituteContext";
-import { buildContactMessage, getWhatsAppUrl, getMapEmbedUrl } from "@/lib/utils";
+import {
+  buildContactMessage,
+  getWhatsAppUrl,
+  getMapEmbedUrl,
+  isShortMapUrl,
+} from "@/lib/utils";
 import { DEFAULT_MAP_URL } from "@/lib/constants";
 
 export default function ContactPage() {
@@ -31,7 +36,31 @@ export default function ContactPage() {
   } = useInstitute();
 
   const targetMapUrl = mapUrl || DEFAULT_MAP_URL;
-  const embedUrl = getMapEmbedUrl(targetMapUrl);
+  const [resolvedMapUrl, setResolvedMapUrl] = useState<string>(targetMapUrl);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    setResolvedMapUrl(targetMapUrl);
+
+    if (isShortMapUrl(targetMapUrl)) {
+      fetch(`/api/resolve-map?url=${encodeURIComponent(targetMapUrl)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!cancelled && data?.resolvedUrl) {
+            setResolvedMapUrl(data.resolvedUrl);
+          }
+        })
+        .catch(() => {
+          // Keep targetMapUrl fallback
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [targetMapUrl]);
+
+  const embedUrl = getMapEmbedUrl(resolvedMapUrl);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");

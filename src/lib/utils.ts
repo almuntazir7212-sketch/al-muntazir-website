@@ -127,7 +127,28 @@ export function getMapEmbedUrl(mapUrl?: string): string {
     return `https://maps.google.com/maps?q=${qMatch[1]}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
   }
 
+  // Coordinate pattern /@lat,lng
+  const coordsMatch = trimmed.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+  if (coordsMatch) {
+    return `https://maps.google.com/maps?q=${coordsMatch[1]},${coordsMatch[2]}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
+  }
+
+  // Plain address or search string (not an http URL)
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return `https://maps.google.com/maps?q=${encodeURIComponent(trimmed)}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
+  }
+
   return defaultEmbed;
+}
+
+/**
+ * Checks if a Google Maps URL is a shortened redirect link that needs server-side expansion.
+ */
+export function isShortMapUrl(mapUrl?: string): boolean {
+  if (!mapUrl) return false;
+  const trimmed = mapUrl.trim();
+  if (trimmed.includes("maps.app.goo.gl/aJeyGD87DptBatq6A")) return false;
+  return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(trimmed);
 }
 
 /**
