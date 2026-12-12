@@ -72,8 +72,8 @@ export function buildOrganizationSchema(settings: InstituteSettings) {
     name: settings.name || INSTITUTE.fullNameWithCity,
     alternateName: "Al-Muntazir TTC Kot Addu",
     url: SITE_URL,
-    logo: `${SITE_URL}/images/logo.png`,
-    image: `${SITE_URL}/images/logo.png`,
+    logo: `${SITE_URL}/images/seo-logo.png`,
+    image: `${SITE_URL}/images/seo-logo.png`,
     description: PAGE_SEO.home.description,
     founder: {
       "@type": "Person",
@@ -154,7 +154,8 @@ export function buildWebSiteSchema() {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
-    name: INSTITUTE.fullNameWithCity,
+    name: "Al-Muntazir Technical Training & Trade Center",
+    alternateName: ["Al-Muntazir TTC", "Al-Muntazir TTC Kot Addu"],
     inLanguage: "en",
     publisher: {
       "@id": `${SITE_URL}/#organization`,

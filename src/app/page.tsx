@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     description: PAGE_SEO.home.description,
     images: [
       {
-        url: "/images/logo.png",
-        width: 800,
-        height: 800,
+        url: "/images/seo-logo.png",
+        width: 1002,
+        height: 1024,
         alt: "Al-Muntazir Technical Training & Trade Center, Kot Addu",
       },
     ],
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: PAGE_SEO.home.title,
     description: PAGE_SEO.home.description,
-    images: ["/images/logo.png"],
+    images: ["/images/seo-logo.png"],
   },
 };
 
