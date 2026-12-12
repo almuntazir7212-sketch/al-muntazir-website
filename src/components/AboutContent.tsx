@@ -68,7 +68,7 @@ export default function AboutContent() {
                 )}
               </p>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Rather than passive theoretical lectures, our trainees spend their course hours in dedicated training bays — welding heavy steel plates, assembling industrial pipe spools, troubleshooting 3-phase electrical motor controls, and mastering plumbing distribution networks.
+                Rather than passive theoretical lectures, our trainees from Kot Addu, Muzaffargarh, Layyah, Dera Ghazi Khan, Multan, Taunsa Sharif, Sanawan, and Chowk Sarwar Shaheed spend their course hours in dedicated training bays — welding heavy steel plates (SMAW, TIG/Argon, 6G/6GR), assembling industrial pipe spools, troubleshooting 3-phase electrical motor controls, and mastering plumbing distribution networks for domestic and Gulf-standard careers.
               </p>
 
               {/* Pillars Grid */}

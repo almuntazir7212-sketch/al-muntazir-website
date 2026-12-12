@@ -42,21 +42,40 @@ interface InstituteContextType {
   mapUrl: string;
 }
 
+interface InstituteInitialData {
+  settings: InstituteSettings;
+  courses: Course[];
+  gallery: GalleryPhoto[];
+  stories: SuccessStory[];
+}
+
 const InstituteContext = createContext<InstituteContextType | undefined>(
   undefined
 );
 
-export function InstituteProvider({ children }: { children: ReactNode }) {
+export function InstituteProvider({
+  children,
+  initialData,
+}: {
+  children: ReactNode;
+  initialData?: InstituteInitialData;
+}) {
   const [settings, setSettings] = useState<InstituteSettings>(
-    DEFAULT_INSTITUTE_SETTINGS
+    initialData?.settings || DEFAULT_INSTITUTE_SETTINGS
   );
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [gallery, setGallery] = useState<GalleryPhoto[]>([]);
-  const [stories, setStories] = useState<SuccessStory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [courses, setCourses] = useState<Course[]>(
+    initialData?.courses || []
+  );
+  const [gallery, setGallery] = useState<GalleryPhoto[]>(
+    initialData?.gallery || []
+  );
+  const [stories, setStories] = useState<SuccessStory[]>(
+    initialData?.stories || []
+  );
+  const [isLoading, setIsLoading] = useState(!initialData);
 
-  const loadData = useCallback(async () => {
-    setIsLoading(true);
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const [fetchedSettings, fetchedCourses, fetchedGallery, fetchedStories] =
         await Promise.all([
@@ -78,8 +97,8 @@ export function InstituteProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadData(Boolean(initialData));
+  }, [loadData, initialData]);
 
   const value: InstituteContextType = {
     settings,
@@ -87,7 +106,7 @@ export function InstituteProvider({ children }: { children: ReactNode }) {
     gallery,
     stories,
     isLoading,
-    refresh: loadData,
+    refresh: () => loadData(false),
     instituteName:
       settings.name || "Al-Muntazir Technical Training & Trade Center",
     ownerName: settings.owner || "Haji Imdad Hussain",

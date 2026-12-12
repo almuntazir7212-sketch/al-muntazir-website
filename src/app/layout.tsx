@@ -7,7 +7,18 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import AdmissionModal from "@/components/AdmissionModal";
 import { AdmissionProvider } from "@/components/AdmissionContext";
 import { InstituteProvider } from "@/components/InstituteContext";
+import JsonLd from "@/components/JsonLd";
 import { INSTITUTE } from "@/data/institute";
+import { DataService } from "@/lib/data-service";
+import {
+  CORE_SEO_KEYWORDS,
+  PAGE_SEO,
+  SITE_URL,
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+} from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -30,48 +41,50 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(`https://${INSTITUTE.domain}`),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Al-Muntazir Technical Training & Trade Center Kot Addu | Welding, Electrician, Plumber Courses",
+    default: PAGE_SEO.home.title,
     template: "%s | Al-Muntazir Technical Training & Trade Center",
   },
-  description:
-    "Government Licensed (Licence H.213918-6, Trade Mark 909294) technical training institute in Kot Addu. Intensive practical training in Multi Welder, Argon Welder, 6GR Welder, Pipe Fitter, Industrial Electrician, Plumber with online QR-verified certificates.",
-  keywords: [
-    "Al-Muntazir Technical Training",
-    "Kot Addu Technical Center",
-    "Welding Course Kot Addu",
-    "Multi Welder Training Pakistan",
-    "Argon Welder 6GR",
-    "Pipe Fitter Course",
-    "Industrial Electrician Kot Addu",
-    "Technical Trade Certificate Pakistan",
-    "Trade Mark 909294",
-    "Licence H.213918-6",
-  ],
+  description: PAGE_SEO.home.description,
+  keywords: CORE_SEO_KEYWORDS,
   authors: [{ name: INSTITUTE.owner }],
   creator: INSTITUTE.fullNameWithCity,
+  publisher: INSTITUTE.fullNameWithCity,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: `https://${INSTITUTE.domain}`,
+    url: `${SITE_URL}/`,
     siteName: INSTITUTE.fullNameWithCity,
-    title: "Al-Muntazir Technical Training & Trade Center Kot Addu",
-    description:
-      "12 technical trades with practical workshop training. Government Licensed H.213918-6, Trade Mark 909294. Every certificate verifies with an online QR scan.",
+    title: PAGE_SEO.home.title,
+    description: PAGE_SEO.home.description,
     images: [
       {
         url: "/images/logo.png",
         width: 800,
         height: 800,
-        alt: "Al-Muntazir Technical Training & Trade Center",
+        alt: "Al-Muntazir Technical Training & Trade Center, Kot Addu",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Al-Muntazir Technical Training & Trade Center Kot Addu",
-    description: "12 practical technical courses in Kot Addu with QR-verified certificates.",
+    title: PAGE_SEO.home.title,
+    description: PAGE_SEO.home.description,
     images: ["/images/logo.png"],
   },
   icons: {
@@ -84,15 +97,26 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [settings, courses, gallery, stories] = await Promise.all([
+    DataService.getInstituteSettings(),
+    DataService.getCourses(),
+    DataService.getGalleryPhotos(),
+    DataService.getSuccessStories(),
+  ]);
+
+  const initialData = { settings, courses, gallery, stories };
+
   return (
     <html lang="en" className={`${archivo.variable} ${manrope.variable}`}>
       <body className="min-h-screen flex flex-col bg-white text-slate-900 antialiased selection:bg-gold-light selection:text-navy-950">
-        <InstituteProvider>
+        <JsonLd data={buildOrganizationSchema(settings)} />
+        <JsonLd data={buildWebSiteSchema()} />
+        <InstituteProvider initialData={initialData}>
           <AdmissionProvider>
             <Header />
             <main className="flex-1">{children}</main>

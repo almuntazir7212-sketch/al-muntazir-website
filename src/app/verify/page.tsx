@@ -1,13 +1,61 @@
 import React from "react";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import VerifyClient from "./VerifyClient";
+import JsonLd from "@/components/JsonLd";
+import {
+  PAGE_SEO,
+  SITE_URL,
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Verify Certificate | Al-Muntazir Technical Training & Trade Center",
-  description:
-    "Official digital verification portal of Al-Muntazir Technical Training & Trade Center, Kot Addu. Authenticate student technical trade diplomas and certifications.",
+  title: {
+    absolute: PAGE_SEO.verify.title,
+  },
+  description: PAGE_SEO.verify.description,
+  alternates: {
+    canonical: "/verify",
+  },
+  openGraph: {
+    type: "website",
+    url: `${SITE_URL}/verify`,
+    title: PAGE_SEO.verify.title,
+    description: PAGE_SEO.verify.description,
+    images: [
+      {
+        url: "/images/logo.png",
+        width: 800,
+        height: 800,
+        alt: "Certificate Verification Online - Al-Muntazir TTC Kot Addu",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: PAGE_SEO.verify.title,
+    description: PAGE_SEO.verify.description,
+    images: ["/images/logo.png"],
+  },
 };
 
 export default function VerifyPortalPage() {
-  return <VerifyClient />;
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Verify Certificate", path: "/verify" },
+  ]);
+  const pageSchema = buildWebPageSchema({
+    type: "WebPage",
+    name: PAGE_SEO.verify.title,
+    description: PAGE_SEO.verify.description,
+    path: "/verify",
+  });
+
+  return (
+    <>
+      <JsonLd data={pageSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      <VerifyClient />
+    </>
+  );
 }
