@@ -7,7 +7,15 @@ const supabaseAnonKey =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBld2trZHliZXlpaXhscmVneWdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NDc3MDUsImV4cCI6MjExMTAyMzcwNX0.lCS-nUxMmmXtuFphoN55ucsR6lYfxKdzyjl3wqyYHKI";
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  global: {
+    fetch: (input, init) =>
+      fetch(input, {
+        ...init,
+        cache: "no-store",
+      }),
+  },
+});
 
 export interface StudentRecord {
   id: string;

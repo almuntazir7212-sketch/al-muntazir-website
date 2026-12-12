@@ -17,6 +17,7 @@ import {
 import { supabase, CertificateRecord } from "@/lib/supabase";
 import { DataService } from "@/lib/data-service";
 import CertificateRenderer from "@/components/CertificateRenderer";
+import VerifyLiveSync from "@/components/VerifyLiveSync";
 import { formatCNIC } from "@/lib/utils";
 import { Metadata } from "next";
 
@@ -122,6 +123,7 @@ export default async function VerifyPage({ params }: Props) {
   if (!cert || cert.status === "revoked") {
     return (
       <div className="w-full bg-slate-50 py-16 sm:py-24">
+        <VerifyLiveSync certId={certId} />
         <div className="max-w-2xl mx-auto px-4 sm:px-6">
           <div className="bg-white rounded-3xl p-8 sm:p-10 border-2 border-rose-300 shadow-xl text-center space-y-6">
             <div className="w-20 h-20 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto shadow-inner">
@@ -195,6 +197,7 @@ export default async function VerifyPage({ params }: Props) {
   // Certificate Verified Live
   return (
     <div className="w-full bg-slate-50 py-10 sm:py-16">
+      <VerifyLiveSync certId={certId} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Verification Status Header Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md">

@@ -6,8 +6,10 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useRef,
   ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import {
   InstituteSettings,
   Course,
@@ -15,6 +17,7 @@ import {
   SuccessStory,
 } from "@/types/institute";
 import { DataService } from "@/lib/data-service";
+import { supabase } from "@/lib/supabase";
 import { DEFAULT_INSTITUTE_SETTINGS, DEFAULT_MAP_URL } from "@/lib/constants";
 
 interface InstituteContextType {
@@ -60,6 +63,7 @@ export function InstituteProvider({
   children: ReactNode;
   initialData?: InstituteInitialData;
 }) {
+  const pathname = usePathname();
   const [settings, setSettings] = useState<InstituteSettings>(
     initialData?.settings || DEFAULT_INSTITUTE_SETTINGS
   );
@@ -73,8 +77,12 @@ export function InstituteProvider({
     initialData?.stories || []
   );
   const [isLoading, setIsLoading] = useState(!initialData);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFetchingRef = useRef(false);
 
   const loadData = useCallback(async (silent = false) => {
+    if (isFetchingRef.current) return;
+    isFetchingRef.current = true;
     if (!silent) setIsLoading(true);
     try {
       const [fetchedSettings, fetchedCourses, fetchedGallery, fetchedStories] =
@@ -92,13 +100,72 @@ export function InstituteProvider({
     } catch (err) {
       console.warn("InstituteProvider: error loading data from Supabase:", err);
     } finally {
+      isFetchingRef.current = false;
       setIsLoading(false);
     }
   }, []);
 
+  // Re-sync silently whenever route changes
   useEffect(() => {
     loadData(Boolean(initialData));
-  }, [loadData, initialData]);
+  }, [loadData, initialData, pathname]);
+
+  // Live Realtime + window focus / visibility + periodic visible-tab sync
+  useEffect(() => {
+    const scheduleSync = () => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = setTimeout(() => {
+        loadData(true);
+      }, 200);
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        loadData(true);
+      }
+    };
+
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadData(true);
+      }
+    }, 15000);
+
+    const channel = supabase
+      .channel("website-live-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "settings" },
+        scheduleSync
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "courses" },
+        scheduleSync
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "gallery_photos" },
+        scheduleSync
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "success_stories" },
+        scheduleSync
+      )
+      .subscribe();
+
+    return () => {
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      clearInterval(intervalId);
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      supabase.removeChannel(channel);
+    };
+  }, [loadData]);
 
   const value: InstituteContextType = {
     settings,
