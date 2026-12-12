@@ -79,6 +79,7 @@ export function buildOrganizationSchema(settings: InstituteSettings) {
       "@type": "Person",
       name: settings.owner || INSTITUTE.owner,
     },
+    email: settings.email || "almuntazir7212@gmail.com",
     telephone: [
       settings.landline || "+92 66 2240999",
       settings.whatsapp1 || "+92 314 4037212",

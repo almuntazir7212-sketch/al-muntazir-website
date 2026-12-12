@@ -108,8 +108,9 @@ export default async function RootLayout({
     DataService.getGalleryPhotos(),
     DataService.getSuccessStories(),
   ]);
+  const demands = await DataService.getDemands(settings.demands);
 
-  const initialData = { settings, courses, gallery, stories };
+  const initialData = { settings, courses, gallery, stories, demands };
 
   return (
     <html lang="en" className={`${archivo.variable} ${manrope.variable}`}>

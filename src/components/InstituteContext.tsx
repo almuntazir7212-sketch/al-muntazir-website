@@ -15,6 +15,7 @@ import {
   Course,
   GalleryPhoto,
   SuccessStory,
+  DemandItem,
 } from "@/types/institute";
 import { DataService } from "@/lib/data-service";
 import { supabase } from "@/lib/supabase";
@@ -25,6 +26,7 @@ interface InstituteContextType {
   courses: Course[];
   gallery: GalleryPhoto[];
   stories: SuccessStory[];
+  demands: DemandItem[];
   isLoading: boolean;
   refresh: () => Promise<void>;
   // Derived helper getters
@@ -36,6 +38,7 @@ interface InstituteContextType {
   landline: string;
   whatsapp1: string;
   whatsapp2: string;
+  email: string;
   timings: string;
   floatingWhatsapp: string;
   heroHeadline: string;
@@ -50,6 +53,7 @@ interface InstituteInitialData {
   courses: Course[];
   gallery: GalleryPhoto[];
   stories: SuccessStory[];
+  demands?: DemandItem[];
 }
 
 const InstituteContext = createContext<InstituteContextType | undefined>(
@@ -76,6 +80,9 @@ export function InstituteProvider({
   const [stories, setStories] = useState<SuccessStory[]>(
     initialData?.stories || []
   );
+  const [demands, setDemands] = useState<DemandItem[]>(
+    initialData?.demands || []
+  );
   const [isLoading, setIsLoading] = useState(!initialData);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFetchingRef = useRef(false);
@@ -92,11 +99,13 @@ export function InstituteProvider({
           DataService.getGalleryPhotos(),
           DataService.getSuccessStories(),
         ]);
+      const fetchedDemands = await DataService.getDemands(fetchedSettings.demands);
 
       setSettings(fetchedSettings);
       setCourses(fetchedCourses);
       setGallery(fetchedGallery);
       setStories(fetchedStories);
+      setDemands(fetchedDemands);
     } catch (err) {
       console.warn("InstituteProvider: error loading data from Supabase:", err);
     } finally {
@@ -156,6 +165,11 @@ export function InstituteProvider({
         { event: "*", schema: "public", table: "success_stories" },
         scheduleSync
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "demands" },
+        scheduleSync
+      )
       .subscribe();
 
     return () => {
@@ -172,6 +186,7 @@ export function InstituteProvider({
     courses,
     gallery,
     stories,
+    demands,
     isLoading,
     refresh: () => loadData(false),
     instituteName:
@@ -185,6 +200,7 @@ export function InstituteProvider({
     landline: settings.landline || "+92 66 2240999",
     whatsapp1: settings.whatsapp1 || "+92 314 4037212",
     whatsapp2: settings.whatsapp2 || "+92 333 4060028",
+    email: settings.email || "almuntazir7212@gmail.com",
     timings: settings.timings || "Mon–Sat 8:00 AM – 5:00 PM",
     floatingWhatsapp:
       settings.floating_whatsapp || settings.whatsapp1 || "+92 314 4037212",

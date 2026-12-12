@@ -152,6 +152,15 @@ export function isShortMapUrl(mapUrl?: string): boolean {
 }
 
 /**
+ * Normalizes a phone number into a spaceless `tel:` href (e.g. `tel:+92662240999`).
+ */
+export function formatTelHref(phone?: string | null): string {
+  if (!phone) return "#";
+  const cleaned = phone.replace(/[^\d+]/g, "");
+  return cleaned ? `tel:${cleaned}` : "#";
+}
+
+/**
  * Formats a CNIC number into standard Pakistani 5-7-1 format (XXXXX-XXXXXXX-X).
  * Strips all non-digit characters (including existing dashes or spaces),
  * and re-applies 5-7-1. Gracefully falls back to original trimmed string if not 13 digits.

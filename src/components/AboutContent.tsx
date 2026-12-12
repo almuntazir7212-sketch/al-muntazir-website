@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useInstitute } from "@/components/InstituteContext";
+import { formatTelHref } from "@/lib/utils";
 
 export default function AboutContent() {
   const {
@@ -24,6 +25,7 @@ export default function AboutContent() {
     landline,
     aboutText,
     courses,
+    gallery,
   } = useInstitute();
 
   return (
@@ -165,7 +167,7 @@ export default function AboutContent() {
               {landline && (
                 <div className="mt-8 pt-6 border-t border-navy-800 flex items-center justify-between text-xs">
                   <span className="text-slate-400">Direct Landline Desk:</span>
-                  <a href={`tel:${landline}`} className="text-gold font-bold hover:underline">
+                  <a href={formatTelHref(landline)} className="text-gold font-bold hover:underline">
                     {landline}
                   </a>
                 </div>
@@ -174,6 +176,44 @@ export default function AboutContent() {
           </div>
         </div>
       </section>
+
+      {/* Institute & Campus Real Photos Slot (appears automatically when photos are uploaded) */}
+      {gallery.length > 0 && (
+        <section className="bg-white py-14 sm:py-20 border-t border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="inline-block px-3 py-1 text-[11px] font-black uppercase tracking-widest rounded-full bg-gold/15 text-navy-800 border border-gold-brand/40 mb-2">
+                Inside Our Campus
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-black font-heading text-navy-900 tracking-tight">
+                Institute &amp; Workshop Facilities
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {gallery.slice(0, 6).map((item) => (
+                <div
+                  key={item.id}
+                  className="relative h-60 rounded-2xl overflow-hidden border border-slate-200 shadow-sm"
+                >
+                  <Image
+                    src={item.photo_url}
+                    alt={item.caption || `${instituteName} Campus Photo`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-transparent to-transparent" />
+                  {item.caption && (
+                    <p className="absolute bottom-3 inset-x-4 text-xs sm:text-sm font-bold text-white">
+                      {item.caption}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Trust & QR System Spotlight */}
       <section className="bg-slate-50 py-14 sm:py-20 border-y border-slate-200">

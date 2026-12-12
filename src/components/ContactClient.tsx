@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   MapPin,
   Phone,
+  Mail,
   MessageCircle,
   Clock,
   Send,
@@ -18,6 +19,7 @@ import {
   getWhatsAppUrl,
   getMapEmbedUrl,
   isShortMapUrl,
+  formatTelHref,
 } from "@/lib/utils";
 import { DEFAULT_MAP_URL } from "@/lib/constants";
 
@@ -28,6 +30,7 @@ export default function ContactClient() {
     landline,
     whatsapp1,
     whatsapp2,
+    email,
     timings,
     licenceNo,
     trademarkNo,
@@ -145,7 +148,7 @@ export default function ContactClient() {
 
                 <div className="pt-4 border-t border-slate-100">
                   <h3 className="text-lg font-black font-heading text-navy-900 mb-3">
-                    Telephone &amp; WhatsApp
+                    Telephone, Email &amp; WhatsApp
                   </h3>
                   <div className="space-y-3 text-xs sm:text-sm">
                     {/* Landline */}
@@ -156,48 +159,86 @@ export default function ContactClient() {
                         </div>
                         <div>
                           <p className="text-[11px] text-slate-400 font-semibold uppercase">Landline Desk</p>
-                          <a href={`tel:${landline}`} className="font-extrabold text-navy-900 hover:text-gold-brand">
+                          <a href={formatTelHref(landline)} className="font-extrabold text-navy-900 hover:text-gold-brand">
                             {landline}
                           </a>
                         </div>
                       </div>
                     )}
 
-                    {/* WhatsApp 1 */}
+                    {/* Primary Mobile (Call) + WhatsApp Button */}
                     {whatsapp1 && (
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                          <MessageCircle className="w-4 h-4" />
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-lg bg-navy-50 flex items-center justify-center text-navy-800 shrink-0">
+                            <Phone className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="text-[11px] text-slate-400 font-semibold uppercase">Primary Mobile / Call</p>
+                            <a
+                              href={formatTelHref(whatsapp1)}
+                              className="font-extrabold text-navy-900 hover:text-gold-brand"
+                            >
+                              {whatsapp1}
+                            </a>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Primary Admissions WhatsApp</p>
-                          <a
-                            href={getWhatsAppUrl("Hello, I am contacting you from your official website.", cleanWhatsApp1)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-extrabold text-navy-900 hover:text-brandGreen"
-                          >
-                            {whatsapp1}
-                          </a>
-                        </div>
+                        <a
+                          href={getWhatsAppUrl("Hello, I am contacting you from your official website.", cleanWhatsApp1)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brandGreen hover:bg-brandGreen-hover text-white text-[11px] font-bold shadow-sm transition shrink-0"
+                          title="Chat on WhatsApp"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
                       </div>
                     )}
 
-                    {/* WhatsApp 2 */}
+                    {/* Secondary Mobile (Call) + WhatsApp Button */}
                     {whatsapp2 && (
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                          <MessageCircle className="w-4 h-4" />
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-lg bg-navy-50 flex items-center justify-center text-navy-800 shrink-0">
+                            <Phone className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="text-[11px] text-slate-400 font-semibold uppercase">Secondary Mobile / Call</p>
+                            <a
+                              href={formatTelHref(whatsapp2)}
+                              className="font-extrabold text-navy-900 hover:text-gold-brand"
+                            >
+                              {whatsapp2}
+                            </a>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Secondary WhatsApp</p>
+                        <a
+                          href={`https://wa.me/${cleanWhatsApp2}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brandGreen hover:bg-brandGreen-hover text-white text-[11px] font-bold shadow-sm transition shrink-0"
+                          title="Chat on WhatsApp"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    )}
+
+                    {/* Official Email */}
+                    {email && (
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-gold/15 flex items-center justify-center text-navy-800 shrink-0">
+                          <Mail className="w-4 h-4 text-gold-brand" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Official Email</p>
                           <a
-                            href={`https://wa.me/${cleanWhatsApp2}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-extrabold text-navy-900 hover:text-brandGreen"
+                            href={`mailto:${email}`}
+                            className="font-extrabold text-navy-900 hover:text-gold-brand break-all"
                           >
-                            {whatsapp2}
+                            {email}
                           </a>
                         </div>
                       </div>

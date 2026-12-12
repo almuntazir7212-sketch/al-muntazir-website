@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Clock,
   Briefcase,
+  Globe,
   ChevronDown,
   ChevronUp,
   Video,
@@ -45,6 +46,7 @@ export default function HomeClient() {
     courses,
     gallery,
     stories,
+    demands,
     settings,
     isLoading,
   } = useInstitute();
@@ -432,23 +434,103 @@ export default function HomeClient() {
       </section>
 
       {/* =========================================================
-          SECTION 6: SUCCESS STORIES (GRADUATE SHOWCASE + VIDEO EMBED)
+          SECTION 5B: OVERSEAS DEMANDS / GULF JOBS (SHOWN ONLY WHEN ACTIVE DEMANDS EXIST)
       ========================================================= */}
-      <section id="stories" className="bg-slate-50 py-14 sm:py-20 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="inline-block px-3 py-1 text-[11px] font-black uppercase tracking-widest rounded-full bg-gold/15 text-navy-800 border border-gold-brand/40 mb-2">
-              Graduate Showcase
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black font-heading text-navy-900 tracking-tight">
-              Student Success Stories
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium">
-              See where our certified graduates have taken their practical technical training into demanding industrial roles.
-            </p>
-          </div>
+      {demands.length > 0 && (
+        <section id="demands" className="bg-slate-50 py-14 sm:py-20 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <span className="inline-block px-3 py-1 text-[11px] font-black uppercase tracking-widest rounded-full bg-gold/15 text-navy-800 border border-gold-brand/40 mb-2">
+                Gulf &amp; International Placement Pathways
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-black font-heading text-navy-900 tracking-tight">
+                Current Overseas Demands &amp; Jobs
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium">
+                Active Gulf and overseas technical trade job opportunities for qualified skilled tradesmen.
+              </p>
+            </div>
 
-          {stories.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {demands.map((demand) => (
+                <div
+                  key={demand.id}
+                  className="gold-border-card bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navy-900 text-gold text-[11px] font-extrabold uppercase tracking-wider">
+                        <Globe className="w-3.5 h-3.5" />
+                        <span>{demand.country}</span>
+                      </span>
+                      {demand.vacancies && (
+                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                          {demand.vacancies} Vacancies
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-lg font-black font-heading text-navy-950 mb-1">
+                      {demand.title || demand.trade}
+                    </h3>
+                    {demand.company && (
+                      <p className="text-xs font-semibold text-slate-500 mb-2">
+                        Employer: {demand.company}
+                      </p>
+                    )}
+                    {demand.description && (
+                      <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                        {demand.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button
+                      onClick={() => openModal(demand.trade || demand.title)}
+                      className="text-xs font-bold text-navy-800 hover:text-gold-brand flex items-center gap-1"
+                    >
+                      <span>Apply Now</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-gold-brand" />
+                    </button>
+                    <a
+                      href={getWhatsAppUrl(
+                        `Hello, I want to inquire about the overseas demand: *${demand.title || demand.trade}* (${demand.country}).`,
+                        cleanWhatsApp
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brandGreen hover:bg-brandGreen-hover text-white text-xs font-bold shadow-sm transition"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* =========================================================
+          SECTION 6: SUCCESS STORIES (HIDDEN UNTIL REAL CONTENT IS PUBLISHED)
+      ========================================================= */}
+      {stories.length > 0 && (
+        <section id="stories" className="bg-slate-50 py-14 sm:py-20 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <span className="inline-block px-3 py-1 text-[11px] font-black uppercase tracking-widest rounded-full bg-gold/15 text-navy-800 border border-gold-brand/40 mb-2">
+                Graduate Showcase
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-black font-heading text-navy-900 tracking-tight">
+                Student Success Stories
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium">
+                See where our certified graduates have taken their practical technical training into demanding industrial roles.
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {stories.map((story) => (
                 <div
@@ -539,37 +621,28 @@ export default function HomeClient() {
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center max-w-md mx-auto shadow-sm">
-              <p className="text-sm font-bold text-navy-900">
-                No success stories published yet.
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                New graduate testimonials and video clips will appear here once published from the admin panel.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* =========================================================
-          SECTION 7: GALLERY PREVIEW (WORKSHOP PHOTOS + LIGHTBOX)
+          SECTION 7: GALLERY PREVIEW (HIDDEN UNTIL REAL CONTENT IS PUBLISHED)
       ========================================================= */}
-      <section id="gallery" className="bg-white py-14 sm:py-20 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="inline-block px-3 py-1 text-[11px] font-black uppercase tracking-widest rounded-full bg-gold/15 text-navy-800 border border-gold-brand/40 mb-2">
-              Workshop Environment
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black font-heading text-navy-900 tracking-tight">
-              Practical Training Workshop Gallery
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium">
-              Take an inside look at our active training bays, welding booths, and electrical testing setups in Kot Addu. Click any photo to enlarge.
-            </p>
-          </div>
+      {gallery.length > 0 && (
+        <section id="gallery" className="bg-white py-14 sm:py-20 border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <span className="inline-block px-3 py-1 text-[11px] font-black uppercase tracking-widest rounded-full bg-gold/15 text-navy-800 border border-gold-brand/40 mb-2">
+                Workshop Environment
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-black font-heading text-navy-900 tracking-tight">
+                Practical Training Workshop Gallery
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium">
+                Take an inside look at our active training bays, welding booths, and electrical testing setups in Kot Addu. Click any photo to enlarge.
+              </p>
+            </div>
 
-          {gallery.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {gallery.map((item) => (
                 <div
@@ -604,18 +677,9 @@ export default function HomeClient() {
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200 text-center max-w-md mx-auto shadow-sm">
-              <p className="text-sm font-bold text-navy-900">
-                No workshop gallery photos uploaded yet.
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Workshop training photos and lab pictures will appear here once added in the admin panel.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* =========================================================
           SECTION 8: ADMISSION PROCESS (4 STEPS)

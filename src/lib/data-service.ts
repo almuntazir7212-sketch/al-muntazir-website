@@ -4,6 +4,7 @@ import {
   Course,
   GalleryPhoto,
   SuccessStory,
+  DemandItem,
 } from "@/types/institute";
 import { DEFAULT_INSTITUTE_SETTINGS } from "@/lib/constants";
 
@@ -105,6 +106,32 @@ export const DataService = {
     } catch (err) {
       console.warn("Failed to fetch success stories:", err);
       return [];
+    }
+  },
+
+  /**
+   * Fetch active overseas demands from Supabase (`demands` table if present, or settings.demands).
+   * Returns empty array silently when no demands table or active demands exist.
+   */
+  async getDemands(fallbackDemands?: DemandItem[]): Promise<DemandItem[]> {
+    if (!supabase) return Array.isArray(fallbackDemands) ? fallbackDemands : [];
+    try {
+      const { data, error } = await supabase
+        .from("demands")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+
+      if (!error && Array.isArray(data)) {
+        return data as DemandItem[];
+      }
+      return Array.isArray(fallbackDemands)
+        ? fallbackDemands.filter((d) => d && d.is_active !== false)
+        : [];
+    } catch {
+      return Array.isArray(fallbackDemands)
+        ? fallbackDemands.filter((d) => d && d.is_active !== false)
+        : [];
     }
   },
 

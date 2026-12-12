@@ -1,3 +1,16 @@
+export interface DemandItem {
+  id: string;
+  title: string;
+  country: string;
+  trade?: string;
+  company?: string;
+  vacancies?: string | number;
+  salary?: string;
+  description?: string;
+  is_active?: boolean;
+  created_at?: string;
+}
+
 export interface InstituteSettings {
   name: string;
   owner: string;
@@ -7,6 +20,7 @@ export interface InstituteSettings {
   landline: string;
   whatsapp1: string;
   whatsapp2: string;
+  email?: string;
   timings: string;
   map_url?: string;
   hero_headline?: string;
@@ -21,6 +35,7 @@ export interface InstituteSettings {
     tiktok?: string;
   };
   faqs?: { question: string; answer: string }[];
+  demands?: DemandItem[];
 }
 
 export interface Course {

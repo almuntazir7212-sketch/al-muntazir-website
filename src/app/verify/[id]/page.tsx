@@ -18,7 +18,7 @@ import { supabase, CertificateRecord } from "@/lib/supabase";
 import { DataService } from "@/lib/data-service";
 import CertificateRenderer from "@/components/CertificateRenderer";
 import VerifyLiveSync from "@/components/VerifyLiveSync";
-import { formatCNIC } from "@/lib/utils";
+import { formatCNIC, formatTelHref } from "@/lib/utils";
 import { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -157,7 +157,7 @@ export default async function VerifyPage({ params }: Props) {
               <div className="pt-2 flex flex-col sm:flex-row gap-3">
                 {phone && (
                   <a
-                    href={`tel:${phone}`}
+                    href={formatTelHref(phone)}
                     className="font-bold text-navy-900 hover:text-gold-brand flex items-center gap-1.5"
                   >
                     <Phone className="w-3.5 h-3.5 text-navy-700" />

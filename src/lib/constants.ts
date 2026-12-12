@@ -12,6 +12,7 @@ export const DEFAULT_INSTITUTE_SETTINGS: InstituteSettings = {
   landline: "+92 66 2240999",
   whatsapp1: "+92 314 4037212",
   whatsapp2: "+92 333 4060028",
+  email: "almuntazir7212@gmail.com",
   timings: "Monday to Saturday: 8:00 AM - 5:00 PM (Friday break: 12:30 PM - 2:30 PM)",
   map_url: DEFAULT_MAP_URL,
   hero_headline: "Premier Technical Training & Trade Center in Kot Addu",

@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useInstitute } from "@/components/InstituteContext";
+import { formatTelHref } from "@/lib/utils";
 
 export default function VerifyClient() {
   const router = useRouter();
@@ -218,7 +219,7 @@ export default function VerifyClient() {
             <div className="flex items-center gap-3 shrink-0">
               {landline && (
                 <a
-                  href={`tel:${landline}`}
+                  href={formatTelHref(landline)}
                   className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold flex items-center gap-1.5 transition"
                 >
                   <Phone className="w-3.5 h-3.5" />

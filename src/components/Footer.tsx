@@ -3,9 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, MessageCircle, MapPin, Award, CheckCircle, ExternalLink } from "lucide-react";
+import { Phone, Mail, MapPin, Award, CheckCircle, ExternalLink } from "lucide-react";
 import { useInstitute } from "@/components/InstituteContext";
-import { getWhatsAppUrl } from "@/lib/utils";
+import { formatTelHref } from "@/lib/utils";
 
 export default function Footer() {
   const {
@@ -17,16 +17,17 @@ export default function Footer() {
     landline,
     whatsapp1,
     whatsapp2,
+    email,
     footerText,
     courses,
+    gallery,
+    stories,
+    demands,
     settings,
     isLoading,
   } = useInstitute();
 
   const socialLinks = settings?.social_links || {};
-
-  const cleanWhatsApp1 = whatsapp1 ? whatsapp1.replace(/[^0-9]/g, "") : undefined;
-  const cleanWhatsApp2 = whatsapp2 ? whatsapp2.replace(/[^0-9]/g, "") : undefined;
 
   return (
     <footer className="bg-navy-950 text-slate-300 border-t-2 border-gold-brand">
@@ -202,18 +203,30 @@ export default function Footer() {
                   <ExternalLink className="w-3 h-3" />
                 </Link>
               </li>
-              <li className="pt-2 border-t border-navy-800">
-                <Link href="/#stories" className="text-slate-300 hover:text-gold transition flex items-center gap-1">
-                  <span>Success Stories</span>
-                  <ExternalLink className="w-3 h-3 text-gold" />
-                </Link>
-              </li>
-              <li>
-                <Link href="/#gallery" className="text-slate-300 hover:text-gold transition flex items-center gap-1">
-                  <span>Workshop Gallery</span>
-                  <ExternalLink className="w-3 h-3 text-gold" />
-                </Link>
-              </li>
+              {demands.length > 0 && (
+                <li>
+                  <Link href="/#demands" className="text-slate-300 hover:text-gold transition flex items-center gap-1">
+                    <span>Overseas Demands</span>
+                    <ExternalLink className="w-3 h-3 text-gold" />
+                  </Link>
+                </li>
+              )}
+              {stories.length > 0 && (
+                <li className="pt-2 border-t border-navy-800">
+                  <Link href="/#stories" className="text-slate-300 hover:text-gold transition flex items-center gap-1">
+                    <span>Success Stories</span>
+                    <ExternalLink className="w-3 h-3 text-gold" />
+                  </Link>
+                </li>
+              )}
+              {gallery.length > 0 && (
+                <li>
+                  <Link href="/#gallery" className="text-slate-300 hover:text-gold transition flex items-center gap-1">
+                    <span>Workshop Gallery</span>
+                    <ExternalLink className="w-3 h-3 text-gold" />
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="/#admission-process" className="text-slate-300 hover:text-gold transition flex items-center gap-1">
                   <span>Admission Process</span>
@@ -284,7 +297,7 @@ export default function Footer() {
                   <Phone className="w-4 h-4 text-gold shrink-0" />
                   <div>
                     <p className="text-[10px] text-slate-400 uppercase">Landline (Kot Addu)</p>
-                    <a href={`tel:${landline}`} className="text-white font-bold hover:text-gold">
+                    <a href={formatTelHref(landline)} className="text-white font-bold hover:text-gold">
                       {landline}
                     </a>
                   </div>
@@ -292,14 +305,12 @@ export default function Footer() {
               )}
               {whatsapp1 && (
                 <div className="flex items-center gap-2.5">
-                  <MessageCircle className="w-4 h-4 text-brandGreen shrink-0" />
+                  <Phone className="w-4 h-4 text-gold shrink-0" />
                   <div>
-                    <p className="text-[10px] text-slate-400 uppercase">Primary WhatsApp</p>
+                    <p className="text-[10px] text-slate-400 uppercase">Primary Mobile / Call</p>
                     <a
-                      href={getWhatsAppUrl("Hello, I am contacting you from the official website.", cleanWhatsApp1)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-white font-bold hover:text-brandGreen"
+                      href={formatTelHref(whatsapp1)}
+                      className="text-white font-bold hover:text-gold"
                     >
                       {whatsapp1}
                     </a>
@@ -308,16 +319,28 @@ export default function Footer() {
               )}
               {whatsapp2 && (
                 <div className="flex items-center gap-2.5">
-                  <MessageCircle className="w-4 h-4 text-brandGreen shrink-0" />
+                  <Phone className="w-4 h-4 text-gold shrink-0" />
                   <div>
-                    <p className="text-[10px] text-slate-400 uppercase">Secondary WhatsApp</p>
+                    <p className="text-[10px] text-slate-400 uppercase">Secondary Mobile / Call</p>
                     <a
-                      href={`https://wa.me/${cleanWhatsApp2}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-white font-bold hover:text-brandGreen"
+                      href={formatTelHref(whatsapp2)}
+                      className="text-white font-bold hover:text-gold"
                     >
                       {whatsapp2}
+                    </a>
+                  </div>
+                </div>
+              )}
+              {email && (
+                <div className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-gold shrink-0" />
+                  <div>
+                    <p className="text-[10px] text-slate-400 uppercase">Official Email</p>
+                    <a
+                      href={`mailto:${email}`}
+                      className="text-white font-bold hover:text-gold break-all"
+                    >
+                      {email}
                     </a>
                   </div>
                 </div>

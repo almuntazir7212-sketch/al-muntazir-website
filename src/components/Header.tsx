@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Phone, MessageCircle, Menu, X, ShieldCheck } from "lucide-react";
 import { useInstitute } from "@/components/InstituteContext";
-import { getWhatsAppUrl } from "@/lib/utils";
+import { getWhatsAppUrl, formatTelHref } from "@/lib/utils";
 
 export default function Header() {
   const pathname = usePathname();
@@ -27,6 +27,7 @@ export default function Header() {
     { label: "Home", href: "/" },
     { label: "Courses", href: "/courses" },
     { label: "About Us", href: "/about" },
+    { label: "Verify Certificate", href: "/verify" },
     { label: "Contact", href: "/contact" },
   ];
 
@@ -87,7 +88,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation: items strictly on ONE line, never wrapped */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 shrink-0">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 shrink-0">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -111,7 +112,7 @@ export default function Header() {
             {/* Standard Blue Call Button */}
             {landline && (
               <a
-                href={`tel:${landline}`}
+                href={formatTelHref(landline)}
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-brandBlue hover:bg-brandBlue-hover text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 whitespace-nowrap"
                 title="Call Institute Landline"
               >
