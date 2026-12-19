@@ -76,26 +76,58 @@ export default function CertificateRenderer({ certificate }: Props) {
     drawDiamond(innerMargin, CANVAS_HEIGHT - innerMargin);
     drawDiamond(CANVAS_WIDTH - innerMargin, CANVAS_HEIGHT - innerMargin);
 
-    // Helper to safely load image
+    // Helper to safely load and decode image
     const loadImage = (src: string): Promise<HTMLImageElement> => {
       return new Promise((resolve, reject) => {
         const img = new window.Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
+        if (/^https?:\/\//i.test(src)) {
+          img.crossOrigin = "anonymous";
+        }
+        img.onload = async () => {
+          try {
+            if (typeof img.decode === "function") {
+              await img.decode();
+            }
+          } catch {
+            // ignore decode rejection
+          }
+          resolve(img);
+        };
         img.onerror = () => reject(new Error(`Failed to load ${src}`));
         img.src = src;
       });
     };
 
-    // 3. Central Watermark (Institute Crest at ~9% opacity, 330x330 pt)
+    const drawContain = (
+      img: HTMLImageElement,
+      boxX: number,
+      boxY: number,
+      boxW: number,
+      boxH: number
+    ) => {
+      const nw = img.naturalWidth || boxW;
+      const nh = img.naturalHeight || boxH;
+      const ratio = Math.min(boxW / nw, boxH / nh);
+      const drawW = nw * ratio;
+      const drawH = nh * ratio;
+      ctx.drawImage(
+        img,
+        boxX + (boxW - drawW) / 2,
+        boxY + (boxH - drawH) / 2,
+        drawW,
+        drawH
+      );
+    };
+
+    // 3. Central Watermark (Institute Crest at ~9% opacity, 330x330 pt box)
     try {
-      const watermarkImg = await loadImage("/images/watermark.png").catch(() =>
-        loadImage("/images/logo.png")
+      const watermarkImg = await loadImage("/images/watermark.png?v=20261219").catch(() =>
+        loadImage("/images/logo.png?v=20261219")
       );
       ctx.save();
       ctx.globalAlpha = 0.09;
       const wmSize = 330 * scale;
-      ctx.drawImage(
+      drawContain(
         watermarkImg,
         (CANVAS_WIDTH - wmSize) / 2,
         (CANVAS_HEIGHT - wmSize) / 2 + 20 * scale,
@@ -107,13 +139,15 @@ export default function CertificateRenderer({ certificate }: Props) {
       // ignore watermark error
     }
 
-    // 4. Institute Logo (Top-Left 76x76 pt)
+    // 4. Institute Logo (Top-Left 78x78 pt box, preserving crest aspect ratio)
     const logoX = 54 * scale;
     const logoY = 50 * scale;
     const logoSize = 78 * scale;
     try {
-      const logoImg = await loadImage("/images/logo.png");
-      ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+      const logoImg = await loadImage("/images/logo.png?v=20261219").catch(() =>
+        loadImage("/images/seo-logo.png")
+      );
+      drawContain(logoImg, logoX, logoY, logoSize, logoSize);
     } catch {
       // ignore logo error
     }
